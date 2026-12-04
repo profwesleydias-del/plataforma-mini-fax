@@ -61,15 +61,17 @@ textarea{width:100%;min-height:130px;margin:8px 0;font:600 14px/1.4 monospace;ba
 .pin-row{display:flex;gap:8px;justify-content:center}
 .pin-row input{width:140px;font:inherit;padding:6px 10px;border:1.5px solid var(--grid);background:#fff;text-align:center;letter-spacing:2px}
 
-/* Painel do Professor e Conversor PNG */
+/* Painel do Professor, Conversor PNG e Impressão */
 .sw{display:flex;gap:8px;align-items:center;margin:6px 0;font-weight:700}
-.lv-row{display:flex;align-items:center;justify-content:space-between;gap:8px;max-width:360px}
-#teach,#rank{max-width:600px;margin:0 auto}
+.lv-row{display:flex;align-items:center;justify-content:space-between;gap:8px;padding:4px 0;border-bottom:1px dashed rgba(164,22,26,.25)}
+.lv-acts{display:flex;gap:6px;flex-wrap:wrap}
+#teach,#rank{max-width:620px;margin:0 auto}
 #teach h2,#teach h3{color:var(--grid);margin:14px 0 8px}
-.png-card{margin-top:20px;padding:16px;border:2px solid var(--grid);background:var(--soft);border-radius:4px}
-.png-card h3{margin-top:0}
+.panel-card{margin-top:18px;padding:16px;border:2px solid var(--grid);background:var(--soft);border-radius:4px}
+.panel-card h3{margin-top:0}
 .png-ctrl{display:flex;flex-wrap:wrap;gap:12px;align-items:center;margin:10px 0;font-size:14px;font-weight:700}
-.png-ctrl input[type="text"]{padding:6px 8px;border:1.5px solid var(--grid);background:#fff;font:inherit;flex:1;min-width:180px}
+.png-ctrl input[type="text"],.png-ctrl select{padding:6px 8px;border:1.5px solid var(--grid);background:#fff;font:inherit}
+.png-ctrl input[type="text"]{flex:1;min-width:180px}
 .png-ctrl input[type="file"]{font:inherit;max-width:100%}
 .png-ctrl input[type="range"]{accent-color:var(--grid);vertical-align:middle}
 .png-preview-wrap{margin:14px 0;display:flex;flex-direction:column;align-items:center;gap:8px;overflow-x:auto}
@@ -77,6 +79,29 @@ textarea{width:100%;min-height:130px;margin:8px 0;font:600 14px/1.4 monospace;ba
 table{width:100%;border-collapse:collapse}
 th,td{padding:6px 10px;border-bottom:1px solid var(--grid);text-align:left}
 tr.me{background:var(--soft);font-weight:800}
+
+/* Área exclusiva para Impressão em A4 */
+#printArea{display:none}
+@media print{
+  @page{size:A4 portrait;margin:12mm}
+  body{background:#fff !important;color:#000 !important;-webkit-print-color-adjust:exact;print-color-adjust:exact}
+  main{display:none !important}
+  #printArea{display:block !important}
+  .p-sheet{page-break-inside:avoid;break-inside:avoid;margin-bottom:26px;padding-bottom:18px;border-bottom:1px dashed #888}
+  .p-sheet:last-child{border-bottom:none;margin-bottom:0}
+  .p-head{display:flex;justify-content:space-between;align-items:baseline;border-bottom:2px solid #000;padding-bottom:4px;margin-bottom:8px}
+  .p-head h2{margin:0;font-size:18px;color:#000}
+  .p-head span{font-size:12px;font-weight:700;text-transform:uppercase}
+  .p-meta{font-size:13px;margin:0 0 8px}
+  .p-inst{font-size:12px;color:#222;margin:0 0 12px}
+  .p-board{display:flex;gap:14px;align-items:flex-start}
+  .p-grid{display:grid;border-top:1px solid #000;border-left:1px solid #000;flex:none}
+  .p-grid i{display:block;border-right:1px solid #000;border-bottom:1px solid #000;background:#fff}
+  .p-grid i.on{background:#000 !important}
+  .p-codes{flex:none}
+  .p-cd{font-weight:700;font-family:monospace;white-space:nowrap;color:#000}
+  .p-line{display:inline-block;width:130px;border-bottom:1px solid #000;vertical-align:middle}
+}
 </style>
 </head>
 <body>
@@ -139,7 +164,15 @@ tr.me{background:var(--soft);font-weight:800}
 
 <section id="rank" class="oculto">
   <table>
-    <thead><tr><th>#</th><th>Aluno</th><th>Desafios</th><th>Pontos</th></tr></thead>
+    <thead>
+      <tr>
+        <th>#</th>
+        <th>Aluno</th>
+        <th>Desafios</th>
+        <th>Pontos</th>
+        <th id="rkActTh" class="oculto">Ação</th>
+      </tr>
+    </thead>
     <tbody id="rk"></tbody>
   </table>
 </section>
@@ -147,9 +180,11 @@ tr.me{background:var(--soft);font-weight:800}
 <section id="teach" class="oculto">
   <h2>Painel do professor</h2>
   <label class="sw"><input type="checkbox" id="tOpen"> Jogo aberto para os alunos</label>
-  <p style="margin:10px 0 4px;font-weight:700">Desafios liberados</p>
+
+  <p style="margin:12px 0 4px;font-weight:700">Desafios liberados e impressão individual</p>
   <div id="tLv"></div>
-  <label class="sw"><input type="checkbox" id="tFree"> Liberar o modo Criar</label>
+
+  <label class="sw" style="margin-top:10px"><input type="checkbox" id="tFree"> Liberar o modo Criar</label>
   <p><label for="tDom"><strong>Domínio: @</strong></label><input type="text" id="tDom" value="escola.pr.gov.br"> <button type="button" id="tSave">Salvar</button></p>
   <p><label for="tNewPin"><strong>Novo PIN: </strong></label><input type="text" id="tNewPin" placeholder="Ex.: 1234" style="width:110px"> <button type="button" id="tSavePin">Alterar</button></p>
   <div class="bar" style="justify-content:flex-start">
@@ -159,8 +194,26 @@ tr.me{background:var(--soft);font-weight:800}
   </div>
   <p id="tMsg" style="font-weight:700;color:var(--ok)"></p>
 
+  <!-- Impressão de Atividades para os Alunos -->
+  <div class="panel-card">
+    <h3>Imprimir atividades para os alunos</h3>
+    <p class="png-hint">Escolha o formato da folha e clique em <b>Imprimir</b> em qualquer desafio acima ou imprima em lote abaixo (você também pode escolher "Salvar como PDF" na janela de impressão).</p>
+    <div class="png-ctrl">
+      <label for="printMode">Formato da folha:</label>
+      <select id="printMode">
+        <option value="dec">Decifrar (grade em branco + códigos)</option>
+        <option value="cod">Codificar (imagem pronta + linhas para código)</option>
+        <option value="gab">Gabarito do Professor (imagem + códigos)</option>
+      </select>
+    </div>
+    <div class="bar" style="justify-content:flex-start;margin-bottom:0">
+      <button type="button" class="on" id="btnPrintRel">Imprimir todos os liberados</button>
+      <button type="button" id="btnPrintPngs">Imprimir apenas imagens PNG criadas</button>
+    </div>
+  </div>
+
   <!-- Criador de Desafios a partir de PNG -->
-  <div class="png-card">
+  <div class="panel-card">
     <h3>Criar desafio a partir de PNG</h3>
     <p class="png-hint">Envie uma imagem PNG (de preferência com fundo claro ou transparente e silhueta simples). O sistema converte automaticamente para os códigos do Mini Fax.</p>
     <div class="png-ctrl">
@@ -189,8 +242,21 @@ tr.me{background:var(--soft);font-weight:800}
       </div>
     </div>
   </div>
+
+  <!-- Gerenciar Ranking (Remover jogador individual) -->
+  <div class="panel-card">
+    <h3>Gerenciar Ranking (Remover jogador)</h3>
+    <p class="png-hint" style="margin-bottom:10px">Remova individualmente qualquer aluno da classificação.</p>
+    <table>
+      <thead><tr><th>#</th><th>Aluno</th><th>Pontos</th><th>Ação</th></tr></thead>
+      <tbody id="tRankBody"></tbody>
+    </table>
+  </div>
 </section>
 </main>
+
+<!-- Área de Impressão (visível apenas ao imprimir) -->
+<div id="printArea"></div>
 
 <script>
 var avisoJs = document.getElementById("jsWarn");
@@ -327,6 +393,8 @@ function view(v){
   for(var i = 0; i < btns.length; i++){
     btns[i].classList.toggle("on", btns[i].dataset.v === v);
   }
+  if(v === "rank") renderRank();
+  if(v === "teach" && isT) syncTeach();
   if(v === "play"){
     var all = getAllLv();
     if(mode !== "free" && (!all[lvl] || !relOk(all[lvl]))){
@@ -591,19 +659,157 @@ $("copy").onclick = function(){
   $("stat").textContent = "Códigos copiados.";
 };
 
-function renderRank(){
+// --- Ranking e Remoção Individual de Jogadores ---
+function getRankList(){
   var all = {}; try{ all = JSON.parse(store.get("minifax_rank") || "{}"); }catch(e){}
-  var list = Object.keys(all).map(function(id){ return Object.assign({id: id}, all[id]); }).sort(function(a, b){ return b.total - a.total; });
+  return Object.keys(all).map(function(id){ return Object.assign({id: id}, all[id]); }).sort(function(a, b){ return b.total - a.total; });
+}
+
+function removePlayer(id, name){
+  var all = {}; try{ all = JSON.parse(store.get("minifax_rank") || "{}"); }catch(e){}
+  if(all[id]){
+    delete all[id];
+    store.set("minifax_rank", JSON.stringify(all));
+    renderRank();
+    $("tMsg").textContent = 'Jogador "' + name + '" removido do ranking.';
+  }
+}
+
+function renderRank(){
+  var list = getRankList();
   var tb = $("rk"); tb.innerHTML = "";
-  if(!list.length){ tb.innerHTML = '<tr><td colspan="4">Ninguém pontuou ainda.</td></tr>'; return; }
-  list.slice(0, 20).forEach(function(x, i){
+  if(isT) mostrar("rkActTh"); else esconder("rkActTh");
+
+  if(!list.length){
+    tb.innerHTML = '<tr><td colspan="' + (isT ? 5 : 4) + '">Ninguém pontuou ainda.</td></tr>';
+  } else {
+    list.slice(0, 20).forEach(function(x, i){
+      var tr = document.createElement("tr");
+      if(ME && x.id === ME.id) tr.className = "me";
+      [i + 1, x.name, Object.keys(x.levels || {}).length, x.total].forEach(function(v){
+        var td = document.createElement("td"); td.textContent = v; tr.appendChild(td);
+      });
+      if(isT){
+        var tdAct = document.createElement("td");
+        var btnDel = document.createElement("button");
+        btnDel.type = "button"; btnDel.className = "sm"; btnDel.textContent = "Remover";
+        btnDel.onclick = function(){ removePlayer(x.id, x.name); };
+        tdAct.appendChild(btnDel);
+        tr.appendChild(tdAct);
+      }
+      tb.appendChild(tr);
+    });
+  }
+  syncTeachRank(list);
+}
+
+function syncTeachRank(list){
+  var tb = $("tRankBody");
+  if(!tb) return;
+  list = list || getRankList();
+  tb.innerHTML = "";
+  if(!list.length){
+    tb.innerHTML = '<tr><td colspan="4">Nenhum aluno no ranking.</td></tr>';
+    return;
+  }
+  list.forEach(function(x, i){
     var tr = document.createElement("tr");
-    if(ME && x.id === ME.id) tr.className = "me";
-    [i + 1, x.name, Object.keys(x.levels || {}).length, x.total].forEach(function(v){
+    [i + 1, x.name + (x.id.indexOf("@") > -1 ? " (" + x.id + ")" : ""), x.total].forEach(function(v){
       var td = document.createElement("td"); td.textContent = v; tr.appendChild(td);
     });
+    var tdAct = document.createElement("td");
+    var btnDel = document.createElement("button");
+    btnDel.type = "button"; btnDel.className = "sm"; btnDel.textContent = "Remover";
+    btnDel.onclick = function(){ removePlayer(x.id, x.name); };
+    tdAct.appendChild(btnDel);
+    tr.appendChild(tdAct);
     tb.appendChild(tr);
   });
+}
+
+// --- Impressão de Atividades em Papel ---
+function imprimirDesafios(lista){
+  if(!lista || !lista.length){
+    $("tMsg").textContent = "Nenhum desafio selecionado para imprimir.";
+    return;
+  }
+  var pMode = $("printMode").value || "dec";
+  var area = $("printArea");
+  area.innerHTML = "";
+
+  var rotuloModo = pMode === "dec" ? "Decifrar (Pinte a imagem)" : (pMode === "cod" ? "Codificar (Escreva os códigos)" : "Gabarito do Professor");
+  var instrucao = pMode === "dec"
+    ? "Instruções: comece sempre pelo branco. Em 1,3,1 pinte 1 branco, 3 pretos e 1 branco. Se começar com 0, o primeiro bloco é preto."
+    : (pMode === "cod"
+      ? "Instruções: conte quantos quadrados brancos, depois pretos, depois brancos existem em cada linha e anote ao lado (comece por 0 se iniciar preto)."
+      : "Folha de conferência com imagem e códigos correspondentes.");
+
+  lista.forEach(function(lv){
+    var codes = lv.c;
+    var pw = dec(codes[0]).length;
+    var ph = codes.length;
+    var mat = codes.map(function(c){ return dec(c, pw); });
+    var cs = Math.max(14, Math.min(24, Math.floor(420 / pw)));
+
+    var sheet = document.createElement("div");
+    sheet.className = "p-sheet";
+
+    var head = document.createElement("div");
+    head.className = "p-head";
+    head.innerHTML = "<h2>Mini Fax — " + lv.n + "</h2><span>" + rotuloModo + "</span>";
+    sheet.appendChild(head);
+
+    if(pMode !== "gab"){
+      var meta = document.createElement("p");
+      meta.className = "p-meta";
+      meta.innerHTML = "<strong>Nome:</strong> ___________________________________________ &nbsp; <strong>Turma:</strong> ____________ &nbsp; <strong>Data:</strong> ____/____/______";
+      sheet.appendChild(meta);
+    }
+
+    var inst = document.createElement("p");
+    inst.className = "p-inst";
+    inst.textContent = instrucao + " (" + pw + " × " + ph + " quadrados)";
+    sheet.appendChild(inst);
+
+    var board = document.createElement("div");
+    board.className = "p-board";
+
+    var g = document.createElement("div");
+    g.className = "p-grid";
+    g.style.gridTemplateColumns = "repeat(" + pw + "," + cs + "px)";
+    g.style.gridAutoRows = cs + "px";
+
+    mat.forEach(function(r){
+      r.forEach(function(v){
+        var cell = document.createElement("i");
+        if(pMode !== "dec" && v) cell.className = "on";
+        g.appendChild(cell);
+      });
+    });
+
+    var col = document.createElement("div");
+    col.className = "p-codes";
+    for(var y = 0; y < ph; y++){
+      var line = document.createElement("div");
+      line.className = "p-cd";
+      line.style.height = cs + "px";
+      line.style.lineHeight = cs + "px";
+      line.style.fontSize = Math.max(10, Math.floor(cs * 0.62)) + "px";
+      if(pMode === "cod"){
+        line.innerHTML = '<span class="p-line" style="height:' + Math.floor(cs * 0.72) + 'px"></span>';
+      } else {
+        line.textContent = codes[y];
+      }
+      col.appendChild(line);
+    }
+
+    board.appendChild(g);
+    board.appendChild(col);
+    sheet.appendChild(board);
+    area.appendChild(sheet);
+  });
+
+  window.print();
 }
 
 // --- Conversor de PNG para Desafio Mini Fax ---
@@ -623,7 +829,6 @@ function processPng(){
   var cv = document.createElement("canvas");
   cv.width = pw; cv.height = ph;
   var ctx = cv.getContext("2d");
-  // Fundo branco para que áreas transparentes do PNG virem quadrados brancos
   ctx.fillStyle = "#ffffff";
   ctx.fillRect(0, 0, pw, ph);
   ctx.drawImage(pngImg, 0, 0, pw, ph);
@@ -709,24 +914,32 @@ function syncTeach(){
     var L = document.createElement("label"); L.className = "sw";
     var c = document.createElement("input"); c.type = "checkbox"; c.checked = !!cfg.rel[l.id];
     c.onchange = function(){ cfg.rel[l.id] = c.checked; saveCfg(); };
-    L.appendChild(c); L.appendChild(document.createTextNode(" " + l.n));
+    L.appendChild(c); L.appendChild(document.createTextNode(" " + l.n + (l.custom ? " (PNG)" : "")));
     row.appendChild(L);
+
+    var acts = document.createElement("div");
+    acts.className = "lv-acts";
+
+    var btnPr = document.createElement("button");
+    btnPr.type = "button"; btnPr.className = "sm"; btnPr.textContent = "Imprimir";
+    btnPr.onclick = function(){ imprimirDesafios([l]); };
+    acts.appendChild(btnPr);
 
     if(l.custom){
       var del = document.createElement("button");
-      del.type = "button";
-      del.className = "sm";
-      del.textContent = "Excluir";
+      del.type = "button"; del.className = "sm"; del.textContent = "Excluir";
       del.onclick = function(){
         cfg.customLv = cfg.customLv.filter(function(item){ return item.id !== l.id; });
         delete cfg.rel[l.id];
         syncTeach();
-        saveCfg("Desafio \"" + l.n + "\" excluído.");
+        saveCfg('Desafio "' + l.n + '" excluído.');
       };
-      row.appendChild(del);
+      acts.appendChild(del);
     }
+    row.appendChild(acts);
     B.appendChild(row);
   });
+  syncTeachRank();
 }
 
 function wireTeach(){
@@ -747,6 +960,20 @@ function wireTeach(){
   $("tRel").onclick = function(){ getAllLv().forEach(function(l){ cfg.rel[l.id] = true; }); syncTeach(); saveCfg("Todos liberados!"); };
   $("tLock").onclick = function(){ cfg.rel = {}; syncTeach(); saveCfg("Todos bloqueados!"); };
   $("tReset").onclick = function(){ store.del("minifax_rank"); renderRank(); $("tMsg").textContent = "Ranking zerado."; };
+
+  // Impressão em lote
+  $("btnPrintRel").onclick = function(){
+    var liberados = getAllLv().filter(function(l){ return !!cfg.rel[l.id]; });
+    imprimirDesafios(liberados);
+  };
+  $("btnPrintPngs").onclick = function(){
+    var pngs = cfg.customLv || [];
+    if(!pngs.length){
+      $("tMsg").textContent = "Você ainda não criou nenhum desafio a partir de PNG.";
+      return;
+    }
+    imprimirDesafios(pngs);
+  };
 
   // Eventos do Conversor PNG
   $("pngFile").onchange = function(e){
@@ -781,7 +1008,7 @@ function wireTeach(){
     cfg.customLv.push(novo);
     cfg.rel[novo.id] = true;
     syncTeach();
-    saveCfg("Desafio \"" + nome + "\" criado e liberado para os alunos!");
+    saveCfg('Desafio "' + nome + '" criado e liberado para os alunos!');
     resetPngForm();
   };
 }
