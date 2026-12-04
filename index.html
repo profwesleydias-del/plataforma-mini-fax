@@ -12,6 +12,7 @@ main{max-width:820px;margin:0 auto;padding:20px 16px 40px}
 h1{color:var(--grid);font-size:clamp(26px,5vw,36px);margin:0 0 6px;text-align:center}
 .rule{border:0;border-top:1px solid var(--ink);margin:0 0 14px}
 .lead{max-width:62ch;margin:0 auto 18px;color:var(--mut);text-align:center}
+.oculto{display:none !important}
 .user-bar{display:flex;justify-content:space-between;align-items:center;flex-wrap:wrap;gap:8px;background:var(--soft);padding:8px 12px;border-radius:4px;margin-bottom:14px;font-size:14px}
 .badge{background:var(--grid);color:#fff;font-size:11px;padding:2px 6px;border-radius:2px;text-transform:uppercase;margin-left:6px}
 .bar{display:flex;flex-wrap:wrap;gap:8px;justify-content:center;margin-bottom:12px}
@@ -44,7 +45,6 @@ button.sm{padding:5px 12px;font-size:14px}
 .free.show{display:block}
 .free input[type=number]{width:60px;font:inherit;padding:3px 6px;border:1.5px solid var(--grid)}
 textarea{width:100%;min-height:130px;margin:8px 0;font:600 14px/1.4 monospace;background:var(--soft);border:1.5px solid var(--grid);padding:8px}
-[hidden]{display:none!important}
 
 /* Tela de Login */
 .login-box{max-width:440px;margin:20px auto;padding:24px 20px;border:2px solid var(--grid);background:var(--soft);text-align:center;border-radius:4px}
@@ -55,6 +55,7 @@ textarea{width:100%;min-height:130px;margin:8px 0;font:600 14px/1.4 monospace;ba
 .btn-main{width:100%;padding:10px 14px;background:var(--grid);color:#fff;border:none;border-radius:3px;font-weight:700;cursor:pointer}
 .btn-main:hover{opacity:.9}
 .err-msg{color:#b00020;background:#fdecea;border:1px solid #f5c2c7;padding:8px 12px;border-radius:3px;font-size:14px;font-weight:700;margin-top:12px}
+.js-warn{background:#fff3cd;color:#664d03;border:1px solid #ffecb5;padding:8px;border-radius:3px;font-size:13px;margin-bottom:12px}
 .divider{display:flex;align-items:center;gap:10px;margin:20px 0 12px;color:var(--mut);font-size:13px;font-weight:700}
 .divider::before,.divider::after{content:"";flex:1;border-top:1px solid var(--mut);opacity:.4}
 .pin-row{display:flex;gap:8px;justify-content:center}
@@ -72,33 +73,34 @@ tr.me{background:var(--soft);font-weight:800}
 <hr class="rule">
 <p class="lead">Uma imagem vira números: cada linha conta quantos quadrados brancos, depois pretos, depois brancos de novo. Pinte, decifre e crie.</p>
 
-<div class="user-bar" id="userBar" hidden>
+<div class="user-bar oculto" id="userBar">
   <div><strong id="uName"></strong><span class="badge" id="uRole">Aluno</span></div>
-  <button class="sm" id="btnLogout" type="button">Sair</button>
+  <button class="sm" id="btnLogout" type="button" onclick="sairSistema()">Sair</button>
 </div>
 
 <section class="login-box" id="authScreen">
+  <div class="js-warn" id="jsWarn">Atenção: se este aviso não sumir, o local onde você abriu o arquivo está bloqueando JavaScript. Baixe o arquivo e abra direto no Chrome ou Edge.</div>
   <h2>Acesso do Aluno</h2>
   <p>Entre com seu e-mail institucional <strong id="lblDom">@escola.pr.gov.br</strong>.</p>
   <div class="form-stack">
     <label for="inpNome">Nome completo</label>
     <input type="text" id="inpNome" placeholder="Ex.: Maria Silva">
     <label for="inpEmail">E-mail institucional</label>
-    <input type="email" id="inpEmail" placeholder="seunome@escola.pr.gov.br">
-    <button type="button" class="btn-main" id="btnAlunoLogin">Entrar com @escola.pr.gov.br</button>
+    <input type="email" id="inpEmail" placeholder="seunome@escola.pr.gov.br" onkeydown="if(event.key==='Enter')entrarAluno()">
+    <button type="button" class="btn-main" id="btnAlunoLogin" onclick="entrarAluno()">Entrar com @escola.pr.gov.br</button>
   </div>
-  <div class="err-msg" id="authErr" hidden></div>
+  <div class="err-msg oculto" id="authErr"></div>
 
   <div class="divider">Acesso do Professor</div>
   <div class="pin-row">
-    <input type="password" id="profPin" placeholder="PIN (2026)" maxlength="12" inputmode="numeric">
-    <button type="button" class="sm" id="btnProfLogin">Entrar</button>
+    <input type="password" id="profPin" placeholder="PIN (2026)" maxlength="12" inputmode="numeric" onkeydown="if(event.key==='Enter')entrarProfessor()">
+    <button type="button" class="sm" id="btnProfLogin" onclick="entrarProfessor()">Entrar</button>
   </div>
 </section>
 
-<div class="bar" id="views" hidden></div>
+<div class="bar oculto" id="views"></div>
 
-<section id="play" hidden>
+<section id="play" class="oculto">
   <div class="bar" id="modes"></div>
   <div class="bar" id="levels"></div>
   <div class="status" id="stat"></div>
@@ -123,14 +125,14 @@ tr.me{background:var(--soft);font-weight:800}
   </div>
 </section>
 
-<section id="rank" hidden>
+<section id="rank" class="oculto">
   <table>
     <thead><tr><th>#</th><th>Aluno</th><th>Desafios</th><th>Pontos</th></tr></thead>
     <tbody id="rk"></tbody>
   </table>
 </section>
 
-<section id="teach" hidden>
+<section id="teach" class="oculto">
   <h2>Painel do professor</h2>
   <label class="sw"><input type="checkbox" id="tOpen"> Jogo aberto para os alunos</label>
   <p style="margin:10px 0 2px;font-weight:700">Desafios liberados</p>
@@ -148,226 +150,427 @@ tr.me{background:var(--soft);font-weight:800}
 </main>
 
 <script>
-document.addEventListener("DOMContentLoaded", function(){
-  const LV=[
-    {n:"Letra a",c:["1,3,1","4,1","1,4","0,1,3,1","0,1,3,1","1,4"]},
-    {n:"Imagem 1",c:["4,11,3","4,9,2,1,2","4,9,2,1,2","4,11,3","4,9,5","4,9,5","5,7,6","0,17,1","1,15,2"]},
-    {n:"Imagem 2",c:["6,5,2,3,2","4,2,5,2,3,1,1","3,1,9,1,2,1,1","3,1,9,1,1,1,2","2,1,11,1,3","2,1,10,2,3","2,1,9,1,1,1,3","2,1,8,1,2,1,3","2,1,7,1,3,1,3","1,1,1,1,4,2,3,1,4","0,1,2,1,2,2,5,1,4","0,1,3,2,5,2,5","1,3,2,5,7"]},
-    {n:"Imagem 3",c:["6,6,6","5,1,2,2,2,1,5","6,6,6","4,2,6,2,4","3,1,10,1,3","2,1,12,1,2","2,1,3,1,4,1,3,1,2","1,2,12,2,1","0,1,16,1","0,1,6,1,2,1,6,1","0,1,7,2,7,1","1,1,14,1,1","2,1,12,1,2","2,1,5,2,5,1,2","3,1,10,1,3","4,2,6,2,4","6,6,6"]}
-  ];
-  const $=id=>document.getElementById(id);
-  const dec=(s,w)=>{const r=[];let b=0;for(const k of s.split(",")){for(let i=0;i<+k;i++)r.push(b);b^=1}while(w&&r.length<w)r.push(0);return r};
-  const enc=r=>{const o=[];let b=0,n=0;for(const v of r){if(v===b)n++;else{o.push(n);b=v;n=1}}o.push(n);return o.join(",")};
-  const MODES={dec:"Decifrar",cod:"Codificar",free:"Criar"};
+// Remove o aviso amarelo assim que o JavaScript iniciar
+var avisoJs = document.getElementById("jsWarn");
+if (avisoJs) avisoJs.classList.add("oculto");
 
-  const store={
-    get(k){try{return localStorage.getItem(k)}catch(e){return null}},
-    set(k,v){try{localStorage.setItem(k,v)}catch(e){}},
-    del(k){try{localStorage.removeItem(k)}catch(e){}}
-  };
+var LV = [
+  {n:"Letra a", c:["1,3,1","4,1","1,4","0,1,3,1","0,1,3,1","1,4"]},
+  {n:"Imagem 1", c:["4,11,3","4,9,2,1,2","4,9,2,1,2","4,11,3","4,9,5","4,9,5","5,7,6","0,17,1","1,15,2"]},
+  {n:"Imagem 2", c:["6,5,2,3,2","4,2,5,2,3,1,1","3,1,9,1,2,1,1","3,1,9,1,1,1,2","2,1,11,1,3","2,1,10,2,3","2,1,9,1,1,1,3","2,1,8,1,2,1,3","2,1,7,1,3,1,3","1,1,1,1,4,2,3,1,4","0,1,2,1,2,2,5,1,4","0,1,3,2,5,2,5","1,3,2,5,7"]},
+  {n:"Imagem 3", c:["6,6,6","5,1,2,2,2,1,5","6,6,6","4,2,6,2,4","3,1,10,1,3","2,1,12,1,2","2,1,3,1,4,1,3,1,2","1,2,12,2,1","0,1,16,1","0,1,6,1,2,1,6,1","0,1,7,2,7,1","1,1,14,1,1","2,1,12,1,2","2,1,5,2,5,1,2","3,1,10,1,3","4,2,6,2,4","6,6,6"]}
+];
 
-  let ME=null, isT=false;
-  let cfg={open:true, domain:"escola.pr.gov.br", rel:{0:true,1:true,2:true,3:true}, free:false, pin:"2026"};
-  try{const sc=JSON.parse(store.get("minifax_cfg")||"null");if(sc)cfg={...cfg,...sc};}catch(e){}
-  let done={};
-  try{done=JSON.parse(store.get("minifax_done")||"{}")}catch(e){}
+function $(id){ return document.getElementById(id); }
+function mostrar(id){ $(id).classList.remove("oculto"); }
+function esconder(id){ $(id).classList.add("oculto"); }
 
-  let t0=Date.now(), mode="dec", lvl=0, grid=[], T=[], tc=[], w=0, h=0, moves=0, hints=0, won=false, paint=null, gridEl=null, rows=[];
-
-  $("lblDom").textContent="@"+cfg.domain;
-  $("inpEmail").placeholder="seunome@"+cfg.domain;
-
-  function showErr(msg){$("authErr").textContent=msg;$("authErr").hidden=false;}
-  function domOk(email){
-    const p=email.toLowerCase().trim().split("@");
-    return p.length===2 && p[0].length>0 && p[1]===cfg.domain.toLowerCase().replace(/^@/,"");
+function dec(s, w){
+  var r = [], b = 0, parts = s.split(",");
+  for(var p = 0; p < parts.length; p++){
+    for(var i = 0; i < +parts[p]; i++) r.push(b);
+    b ^= 1;
   }
+  while(w && r.length < w) r.push(0);
+  return r;
+}
 
-  function doAluno(){
-    const nome=$("inpNome").value.trim(), email=$("inpEmail").value.trim().toLowerCase();
-    if(!nome){showErr("Digite seu nome completo.");return;}
-    if(!domOk(email)){showErr("Use um e-mail terminado em @"+cfg.domain);return;}
-    ME={id:email,name:nome,email};isT=false;enterApp();
+function enc(r){
+  var o = [], b = 0, n = 0;
+  for(var i = 0; i < r.length; i++){
+    if(r[i] === b) n++;
+    else { o.push(n); b = r[i]; n = 1; }
   }
+  o.push(n);
+  return o.join(",");
+}
 
-  function doProf(){
-    if($("profPin").value.trim()===String(cfg.pin||"2026")){
-      ME={id:"professor",name:"Professor(a)",email:"docente@"+cfg.domain};
-      isT=true;$("profPin").value="";enterApp();
-    } else showErr("PIN incorreto. O padrão é 2026.");
+var MODES = {dec:"Decifrar", cod:"Codificar", free:"Criar"};
+var store = {
+  get: function(k){ try{ return localStorage.getItem(k); }catch(e){ return null; } },
+  set: function(k, v){ try{ localStorage.setItem(k, v); }catch(e){} },
+  del: function(k){ try{ localStorage.removeItem(k); }catch(e){} }
+};
+
+var ME = null, isT = false;
+var cfg = {open:true, domain:"escola.pr.gov.br", rel:{0:true,1:true,2:true,3:true}, free:false, pin:"2026"};
+try{
+  var sc = JSON.parse(store.get("minifax_cfg") || "null");
+  if(sc) cfg = Object.assign(cfg, sc);
+}catch(e){}
+
+var done = {};
+try{ done = JSON.parse(store.get("minifax_done") || "{}"); }catch(e){}
+
+var t0 = Date.now(), mode = "dec", lvl = 0, grid = [], T = [], tc = [], w = 0, h = 0, moves = 0, hints = 0, won = false, paint = null, gridEl = null, rows = [];
+
+$("lblDom").textContent = "@" + cfg.domain;
+$("inpEmail").placeholder = "seunome@" + cfg.domain;
+
+function showErr(msg){
+  $("authErr").textContent = msg;
+  mostrar("authErr");
+}
+
+function domOk(email){
+  var p = email.toLowerCase().trim().split("@");
+  return p.length === 2 && p[0].length > 0 && p[1] === String(cfg.domain || "escola.pr.gov.br").toLowerCase().replace(/^@/, "");
+}
+
+window.entrarAluno = function(){
+  var nome = $("inpNome").value.trim();
+  var email = $("inpEmail").value.trim().toLowerCase();
+  if(!nome){ showErr("Digite seu nome completo."); return; }
+  if(!domOk(email)){ showErr("Use um e-mail terminado em @" + cfg.domain); return; }
+  ME = {id: email, name: nome, email: email};
+  isT = false;
+  enterApp();
+};
+
+window.entrarProfessor = function(){
+  var pinDigitado = $("profPin").value.trim();
+  var pinCorreto = String(cfg.pin || "2026");
+  if(pinDigitado === pinCorreto){
+    ME = {id:"professor", name:"Professor(a)", email:"docente@" + cfg.domain};
+    isT = true;
+    $("profPin").value = "";
+    enterApp();
+  } else {
+    showErr("PIN incorreto. O padrão é 2026.");
   }
+};
 
-  $("btnAlunoLogin").onclick=doAluno;
-  $("inpEmail").onkeydown=e=>{if(e.key==="Enter")doAluno()};
-  $("btnProfLogin").onclick=doProf;
-  $("profPin").onkeydown=e=>{if(e.key==="Enter")doProf()};
-  $("btnLogout").onclick=()=>{
-    ME=null;isT=false;
-    $("userBar").hidden=true;$("views").hidden=true;
-    ["play","rank","teach"].forEach(k=>$(k).hidden=true);
-    $("authErr").hidden=true;$("authScreen").hidden=false;
-  };
+window.sairSistema = function(){
+  ME = null; isT = false;
+  esconder("userBar"); esconder("views");
+  esconder("play"); esconder("rank"); esconder("teach");
+  esconder("authErr");
+  mostrar("authScreen");
+};
 
-  const relOk=i=>isT||(cfg.open&&!!cfg.rel[i]);
-  const freeOk=()=>isT||(cfg.open&&!!cfg.free);
+function relOk(i){ return isT || (cfg.open && !!cfg.rel[i]); }
+function freeOk(){ return isT || (cfg.open && !!cfg.free); }
 
-  function enterApp(){
-    $("authScreen").hidden=true;$("authErr").hidden=true;
-    $("userBar").hidden=false;$("views").hidden=false;
-    $("uName").textContent=isT?"Painel Docente":`${ME.name} (${ME.email})`;
-    $("uRole").textContent=isT?"Professor":"Aluno";
-    nav();renderRank();
-    if(isT){wireTeach();syncTeach();view("teach");}
-    else{lvl=LV.findIndex((_,i)=>relOk(i));load();}
-  }
-
-  function view(v){
-    ["play","rank","teach"].forEach(k=>$(k).hidden=k!==v);
-    document.querySelectorAll("#views button").forEach(b=>b.classList.toggle("on",b.dataset.v===v));
-    if(v==="play"&&!gridEl){lvl=LV.findIndex((_,i)=>relOk(i));load();}
-  }
-
-  function nav(){
-    const V=$("views");V.innerHTML="";
-    [["play","Jogar"],["rank","Ranking"],...(isT?[["teach","Professor"]]:[])].forEach(([v,t])=>{
-      const b=document.createElement("button");b.type="button";b.textContent=t;b.dataset.v=v;b.onclick=()=>view(v);V.appendChild(b);
-    });
+function enterApp(){
+  esconder("authScreen");
+  esconder("authErr");
+  mostrar("userBar");
+  mostrar("views");
+  $("uName").textContent = isT ? "Painel Docente" : (ME.name + " (" + ME.email + ")");
+  $("uRole").textContent = isT ? "Professor" : "Aluno";
+  nav();
+  renderRank();
+  if(isT){
+    wireTeach();
+    syncTeach();
+    view("teach");
+  } else {
+    lvl = LV.findIndex(function(_, i){ return relOk(i); });
     view("play");
+    load();
   }
+}
 
-  function load(){
-    won=false;moves=0;hints=0;t0=Date.now();$("win").classList.remove("show");
-    if(mode!=="free"&&lvl<0){chrome();$("board").innerHTML="";gridEl=null;$("stat").textContent="Aguardando o professor liberar um desafio.";return;}
-    if(mode!=="free"){tc=LV[lvl].c;w=dec(tc[0]).length;h=tc.length;T=tc.map(c=>dec(c,w));grid=T.map(r=>r.map(()=>0));}
-    else if(!grid.length||grid.length!==h){grid=Array.from({length:h=+$("fh").value},()=>Array(w=+$("fw").value).fill(0));}
-    chrome();render();
+function view(v){
+  ["play","rank","teach"].forEach(function(k){
+    if(k === v) mostrar(k); else esconder(k);
+  });
+  var btns = document.querySelectorAll("#views button");
+  for(var i = 0; i < btns.length; i++){
+    btns[i].classList.toggle("on", btns[i].dataset.v === v);
   }
+  if(v === "play" && !gridEl){
+    lvl = LV.findIndex(function(_, i){ return relOk(i); });
+    load();
+  }
+}
 
-  function chrome(){
-    $("modes").innerHTML="";
-    for(const k in MODES){
-      const b=document.createElement("button");b.type="button";b.textContent=MODES[k];
-      b.className=k===mode?"on":"";b.disabled=k==="free"&&!freeOk();
-      b.onclick=()=>{mode=k;if(k==="free"){w=+$("fw").value;h=+$("fh").value;grid=[];}load();};
-      $("modes").appendChild(b);
+function nav(){
+  var V = $("views"); V.innerHTML = "";
+  var abas = [["play","Jogar"], ["rank","Ranking"]];
+  if(isT) abas.push(["teach","Professor"]);
+  abas.forEach(function(item){
+    var b = document.createElement("button");
+    b.type = "button";
+    b.textContent = item[1];
+    b.dataset.v = item[0];
+    b.onclick = function(){ view(item[0]); };
+    V.appendChild(b);
+  });
+}
+
+function load(){
+  won = false; moves = 0; hints = 0; t0 = Date.now();
+  $("win").classList.remove("show");
+  if(mode !== "free" && lvl < 0){
+    chrome(); $("board").innerHTML = ""; gridEl = null;
+    $("stat").textContent = "Aguardando o professor liberar um desafio.";
+    return;
+  }
+  if(mode !== "free"){
+    tc = LV[lvl].c;
+    w = dec(tc[0]).length;
+    h = tc.length;
+    T = tc.map(function(c){ return dec(c, w); });
+    grid = T.map(function(r){ return r.map(function(){ return 0; }); });
+  } else if(!grid.length || grid.length !== h){
+    h = +$("fh").value; w = +$("fw").value;
+    grid = [];
+    for(var y = 0; y < h; y++){
+      var row = [];
+      for(var x = 0; x < w; x++) row.push(0);
+      grid.push(row);
     }
-    $("levels").innerHTML="";
-    if(mode!=="free")LV.forEach((l,i)=>{
-      const b=document.createElement("button");b.type="button";
-      b.textContent=l.n+(relOk(i)?"":" 🔒");b.disabled=!relOk(i);
-      b.className=(i===lvl?"on ":"")+(done[mode+i]?"done":"");
-      b.onclick=()=>{lvl=i;load();};$("levels").appendChild(b);
-    });
-    $("free").classList.toggle("show",mode==="free");
-    $("tools").innerHTML="";
-    if(mode!=="free"){
-      const hb=document.createElement("button");hb.type="button";hb.textContent="Dica";hb.onclick=hint;$("tools").appendChild(hb);
-      const rb=document.createElement("button");rb.type="button";rb.textContent="Recomeçar";rb.onclick=load;$("tools").appendChild(rb);
-    }
   }
+  chrome();
+  render();
+}
 
-  function render(){
-    const cs=Math.max(16,Math.min(38,Math.floor((Math.min(innerWidth,820)-180)/w)));
-    const B=$("board");B.innerHTML="";B.style.setProperty("--cs",cs+"px");
-    const data=mode==="cod"?T:grid;
-    gridEl=document.createElement("div");gridEl.className="grid"+(mode==="cod"?"":" edit");
-    gridEl.style.gridTemplateColumns=`repeat(${w},${cs}px)`;gridEl.style.gridAutoRows=cs+"px";
-    data.forEach((r,y)=>r.forEach((v,x)=>{const c=document.createElement("i");c.dataset.x=x;c.dataset.y=y;if(v)c.className="on";gridEl.appendChild(c);}));
-    const col=document.createElement("div");col.className="codes";rows=[];
-    for(let y=0;y<h;y++){
-      const d=document.createElement("div");d.className="cd";
-      if(mode==="dec")d.textContent=tc[y];
-      else if(mode==="cod"){
-        const i=document.createElement("input");i.inputMode="numeric";
-        i.oninput=()=>{d.classList.toggle("ok",i.value.replace(/[^\d,]/g,"")===tc[y]);update();};
-        d.appendChild(i);
-      }
-      col.appendChild(d);rows.push(d);
-    }
-    B.append(gridEl,col);update();
-  }
+function chrome(){
+  $("modes").innerHTML = "";
+  Object.keys(MODES).forEach(function(k){
+    var b = document.createElement("button");
+    b.type = "button";
+    b.textContent = MODES[k];
+    b.className = k === mode ? "on" : "";
+    b.disabled = k === "free" && !freeOk();
+    b.onclick = function(){
+      mode = k;
+      if(k === "free"){ w = +$("fw").value; h = +$("fh").value; grid = []; }
+      load();
+    };
+    $("modes").appendChild(b);
+  });
 
-  function update(){
-    if(mode==="free"){
-      rows.forEach((d,y)=>d.textContent=enc(grid[y]));
-      if(document.activeElement!==$("ta"))$("ta").value=grid.map(enc).join("\n");
-      $("stat").textContent=w+" × "+h+" pixels";return;
-    }
-    if(mode==="dec")rows.forEach((d,y)=>d.classList.toggle("ok",enc(grid[y])===tc[y]));
-    const n=rows.filter(d=>d.classList.contains("ok")).length;
-    $("stat").textContent="Linhas certas: "+n+" de "+h;
-    if(n===h&&!won)win();
-  }
-
-  function win(){
-    won=true;done[mode+lvl]=1;store.set("minifax_done",JSON.stringify(done));chrome();
-    const sec=Math.round((Date.now()-t0)/1000);
-    const pts=Math.max(10,100-hints*20-Math.floor(sec/6))*(lvl+1);
-    if(!isT){
-      let all={};try{all=JSON.parse(store.get("minifax_rank")||"{}")}catch(e){}
-      const cur=all[ME.id]||{name:ME.name,levels:{},total:0};
-      if((cur.levels[mode+lvl]||0)<pts){
-        cur.levels[mode+lvl]=pts;cur.total=Object.values(cur.levels).reduce((a,b)=>a+b,0);
-        all[ME.id]=cur;store.set("minifax_rank",JSON.stringify(all));renderRank();
-      }
-    }
-    $("winTxt").textContent=" +"+pts+" pontos"+(isT?" (professor).":".");
-    const nx=$("next"),hasN=LV.some((_,i)=>i>lvl&&relOk(i));
-    nx.disabled=!hasN&&!freeOk();nx.textContent=hasN?"Próximo nível":"Criar a minha";
-    $("win").classList.add("show");scan();
-  }
-
-  function scan(){
-    const cells=[...gridEl.children];
-    for(let y=0;y<h;y++)setTimeout(()=>{cells.slice(y*w,y*w+w).forEach(c=>c.classList.add("sc"));setTimeout(()=>cells.slice(y*w,y*w+w).forEach(c=>c.classList.remove("sc")),170)},y*110);
-  }
-  function hint(){
-    if(won)return;const y=rows.findIndex(d=>!d.classList.contains("ok"));if(y<0)return;hints++;
-    if(mode==="cod"){rows[y].querySelector("input").value=tc[y];rows[y].classList.add("ok");update();return;}
-    rows[y].classList.add("hint");
-    const cells=[...gridEl.children].slice(y*w,y*w+w);cells.forEach((c,x)=>{if(T[y][x])c.classList.add("gh")});
-    setTimeout(()=>{rows[y].classList.remove("hint");cells.forEach(c=>c.classList.remove("gh"))},2400);
-  }
-
-  function setC(c){const x=+c.dataset.x,y=+c.dataset.y;ifgrid[y][x]!==paint[x]=paint;c.classList.toggle("on",!!paint);moves++;update();}}
-  $("board").onpointerdown=e=>{const c=e.target.closest("i");if(!c||mode==="cod"||won)return;e.preventDefault();paint=grid[c.dataset.y][c.dataset.x]?0:1;setC(c);};
-  window.onpointermove=e=>{if(paint===null)return;const c=document.elementFromPoint(e.clientX,e.clientY);if(c&&c.tagName==="I"&&c.parentNode===gridEl)setC(c);};
-  window.onpointerup=window.onpointercancel=()=>paint=null;
-  $("next").onclick=()=>{const n=LV.findIndex((_,i)=>i>lvl&&relOk(i));if(n>=0)lvl=n;else if(freeOk()){mode="free";grid=[];}load();};
-  $("again").onclick=scan;
-  $("fw").onchange=$("fh").onchange=()=>{const nw=Math.min(24,Math.max(3,+$("fw").value||8)),nh=Math.min(24,Math.max(3,+$("fh").value||8));grid=Array.from({length:nh},(_,y)=>Array.from({length:nw},(_,x)=>(grid[y]&&grid[y][x])||0));w=nw;h=nh;render();};
-  $("clear").onclick=()=>{grid=grid.map(r=>r.map(()=>0));render();};
-  $("draw").onclick=()=>{const ls=$("ta").value.split("\n").map(s=>s.replace(/[^\d,]/g,"")).filter(Boolean).slice(0,24);if(!ls.length)return;const W=Math.min(24,Math.max(...ls.map(l=>dec(l).length)));grid=ls.map(l=>dec(l,W).slice(0,W));w=W;h=ls.length;$("fw").value=w;$("fh").value=h;render();};
-  $("copy").onclick=()=>{navigator.clipboard?.writeText(grid.map(enc).join("\n"));$("stat").textContent="Códigos copiados.";};
-
-  function renderRank(){
-    let all={};try{all=JSON.parse(store.get("minifax_rank")||"{}")}catch(e){}
-    const list=Object.entries(all).map(([id,v])=>({id,...v})).sort((a,b)=>b.total-a.total);
-    const tb=$("rk");tb.innerHTML="";
-    if(!list.length){tb.innerHTML='<tr><td colspan="4">Ninguém pontuou ainda.</td></tr>';return;}
-    list.slice(0,20).forEach((x,i)=>{
-      const tr=document.createElement("tr");if(ME&&x.id===ME.id)tr.className="me";
-      [i+1,x.name,Object.keys(x.levels||{}).length,x.total].forEach(v=>{const td=document.createElement("td");td.textContent=v;tr.appendChild(td);});
-      tb.appendChild(tr);
+  $("levels").innerHTML = "";
+  if(mode !== "free"){
+    LV.forEach(function(l, i){
+      var b = document.createElement("button");
+      b.type = "button";
+      b.textContent = l.n + (relOk(i) ? "" : " 🔒");
+      b.disabled = !relOk(i);
+      b.className = (i === lvl ? "on " : "") + (done[mode + i] ? "done" : "");
+      b.onclick = function(){ lvl = i; load(); };
+      $("levels").appendChild(b);
     });
   }
 
-  function saveCfg(){store.set("minifax_cfg",JSON.stringify(cfg));$("tMsg").textContent="Salvo!";}
-  function syncTeach(){
-    $("tOpen").checked=!!cfg.open;$("tFree").checked=!!cfg.free;$("tDom").value=cfg.domain;
-    const B=$("tLv");B.innerHTML="";
-    LV.forEach((l,i)=>{const L=document.createElement("label");L.className="sw";const c=document.createElement("input");c.type="checkbox";c.checked=!!cfg.rel[i];c.onchange=()=>{cfg.rel[i]=c.checked;saveCfg();};L.append(c,l.n);B.appendChild(L);});
+  $("free").classList.toggle("show", mode === "free");
+  $("tools").innerHTML = "";
+  if(mode !== "free"){
+    var hb = document.createElement("button"); hb.type = "button"; hb.textContent = "Dica"; hb.onclick = hint; $("tools").appendChild(hb);
+    var rb = document.createElement("button"); rb.type = "button"; rb.textContent = "Recomeçar"; rb.onclick = load; $("tools").appendChild(rb);
   }
-  function wireTeach(){
-    $("tOpen").onchange=e=>{cfg.open=e.target.checked;saveCfg();};
-    $("tFree").onchange=e=>{cfg.free=e.target.checked;saveCfg();};
-    $("tSave").onclick=()=>{cfg.domain=$("tDom").value.trim().replace(/^@/,"")||"escola.pr.gov.br";$("lblDom").textContent="@"+cfg.domain;saveCfg();};
-    $("tSavePin").onclick=()=>{const np=$("tNewPin").value.trim();if(np.length>=4){cfg.pin=np;$("tNewPin").value="";saveCfg();}};
-    $("tRel").onclick=()=>{LV.forEach((_,i)=>cfg.rel[i]=true);syncTeach();saveCfg();};
-    $("tLock").onclick=()=>{cfg.rel={};syncTeach();saveCfg();};
-    $("tReset").onclick=()=>{store.del("minifax_rank");renderRank();$("tMsg").textContent="Ranking zerado.";};
+}
+
+function render(){
+  var cs = Math.max(16, Math.min(38, Math.floor((Math.min(window.innerWidth, 820) - 180) / w)));
+  var B = $("board"); B.innerHTML = ""; B.style.setProperty("--cs", cs + "px");
+  var data = mode === "cod" ? T : grid;
+  gridEl = document.createElement("div");
+  gridEl.className = "grid" + (mode === "cod" ? "" : " edit");
+  gridEl.style.gridTemplateColumns = "repeat(" + w + "," + cs + "px)";
+  gridEl.style.gridAutoRows = cs + "px";
+
+  data.forEach(function(r, y){
+    r.forEach(function(v, x){
+      var c = document.createElement("i");
+      c.dataset.x = x; c.dataset.y = y;
+      if(v) c.className = "on";
+      gridEl.appendChild(c);
+    });
+  });
+
+  var col = document.createElement("div"); col.className = "codes"; rows = [];
+  for(var y = 0; y < h; y++){
+    (function(rowIdx){
+      var d = document.createElement("div"); d.className = "cd";
+      if(mode === "dec") d.textContent = tc[rowIdx];
+      else if(mode === "cod"){
+        var inp = document.createElement("input"); inp.inputMode = "numeric";
+        inp.oninput = function(){
+          d.classList.toggle("ok", inp.value.replace(/[^\d,]/g, "") === tc[rowIdx]);
+          update();
+        };
+        d.appendChild(inp);
+      }
+      col.appendChild(d); rows.push(d);
+    })(y);
   }
-});
+  B.appendChild(gridEl); B.appendChild(col);
+  update();
+}
+
+function update(){
+  if(mode === "free"){
+    rows.forEach(function(d, y){ d.textContent = enc(grid[y]); });
+    if(document.activeElement !== $("ta")) $("ta").value = grid.map(enc).join("\n");
+    $("stat").textContent = w + " × " + h + " pixels";
+    return;
+  }
+  if(mode === "dec"){
+    rows.forEach(function(d, y){ d.classList.toggle("ok", enc(grid[y]) === tc[y]); });
+  }
+  var n = rows.filter(function(d){ return d.classList.contains("ok"); }).length;
+  $("stat").textContent = "Linhas certas: " + n + " de " + h;
+  if(n === h && !won) win();
+}
+
+function win(){
+  won = true; done[mode + lvl] = 1; store.set("minifax_done", JSON.stringify(done)); chrome();
+  var sec = Math.round((Date.now() - t0) / 1000);
+  var pts = Math.max(10, 100 - hints * 20 - Math.floor(sec / 6)) * (lvl + 1);
+  if(!isT){
+    var all = {}; try{ all = JSON.parse(store.get("minifax_rank") || "{}"); }catch(e){}
+    var cur = all[ME.id] || {name: ME.name, levels: {}, total: 0};
+    if((cur.levels[mode + lvl] || 0) < pts){
+      cur.levels[mode + lvl] = pts;
+      cur.total = Object.values(cur.levels).reduce(function(a, b){ return a + b; }, 0);
+      all[ME.id] = cur; store.set("minifax_rank", JSON.stringify(all)); renderRank();
+    }
+  }
+  $("winTxt").textContent = " +" + pts + " pontos" + (isT ? " (professor)." : ".");
+  var nx = $("next"), hasN = LV.some(function(_, i){ return i > lvl && relOk(i); });
+  nx.disabled = !hasN && !freeOk();
+  nx.textContent = hasN ? "Próximo nível" : "Criar a minha";
+  $("win").classList.add("show");
+  scan();
+}
+
+function scan(){
+  var cells = Array.prototype.slice.call(gridEl.children);
+  for(var y = 0; y < h; y++){
+    (function(rowIdx){
+      setTimeout(function(){
+        var slice = cells.slice(rowIdx * w, rowIdx * w + w);
+        slice.forEach(function(c){ c.classList.add("sc"); });
+        setTimeout(function(){ slice.forEach(function(c){ c.classList.remove("sc"); }); }, 170);
+      }, rowIdx * 110);
+    })(y);
+  }
+}
+
+function hint(){
+  if(won) return;
+  var y = rows.findIndex(function(d){ return !d.classList.contains("ok"); });
+  if(y < 0) return;
+  hints++;
+  if(mode === "cod"){
+    rows[y].querySelector("input").value = tc[y];
+    rows[y].classList.add("ok");
+    update();
+    return;
+  }
+  rows[y].classList.add("hint");
+  var cells = Array.prototype.slice.call(gridEl.children).slice(y * w, y * w + w);
+  cells.forEach(function(c, x){ if(T[y][x]) c.classList.add("gh"); });
+  setTimeout(function(){
+    rows[y].classList.remove("hint");
+    cells.forEach(function(c){ c.classList.remove("gh"); });
+  }, 2400);
+}
+
+function setC(c){
+  var x = +c.dataset.x, y = +c.dataset.y;
+  if(grid[y][x] !== paint){
+    grid[y][x] = paint;
+    c.classList.toggle("on", !!paint);
+    moves++;
+    update();
+  }
+}
+
+$("board").onpointerdown = function(e){
+  var c = e.target.closest("i");
+  if(!c || mode === "cod" || won) return;
+  e.preventDefault();
+  paint = grid[c.dataset.y][c.dataset.x] ? 0 : 1;
+  setC(c);
+};
+window.onpointermove = function(e){
+  if(paint === null) return;
+  var c = document.elementFromPoint(e.clientX, e.clientY);
+  if(c && c.tagName === "I" && c.parentNode === gridEl) setC(c);
+};
+window.onpointerup = window.onpointercancel = function(){ paint = null; };
+
+$("next").onclick = function(){
+  var n = LV.findIndex(function(_, i){ return i > lvl && relOk(i); });
+  if(n >= 0) lvl = n;
+  else if(freeOk()){ mode = "free"; grid = []; }
+  load();
+};
+$("again").onclick = scan;
+$("fw").onchange = $("fh").onchange = function(){
+  var nw = Math.min(24, Math.max(3, +$("fw").value || 8));
+  var nh = Math.min(24, Math.max(3, +$("fh").value || 8));
+  var ng = [];
+  for(var y = 0; y < nh; y++){
+    var r = [];
+    for(var x = 0; x < nw; x++) r.push((grid[y] && grid[y][x]) || 0);
+    ng.push(r);
+  }
+  grid = ng; w = nw; h = nh; render();
+};
+$("clear").onclick = function(){ grid = grid.map(function(r){ return r.map(function(){ return 0; }); }); render(); };
+$("draw").onclick = function(){
+  var ls = $("ta").value.split("\n").map(function(s){ return s.replace(/[^\d,]/g, ""); }).filter(Boolean).slice(0, 24);
+  if(!ls.length) return;
+  var W = Math.min(24, Math.max.apply(null, ls.map(function(l){ return dec(l).length; })));
+  grid = ls.map(function(l){ return dec(l, W).slice(0, W); });
+  w = W; h = ls.length; $("fw").value = w; $("fh").value = h; render();
+};
+$("copy").onclick = function(){
+  var txt = grid.map(enc).join("\n");
+  if(navigator.clipboard) navigator.clipboard.writeText(txt);
+  $("stat").textContent = "Códigos copiados.";
+};
+
+function renderRank(){
+  var all = {}; try{ all = JSON.parse(store.get("minifax_rank") || "{}"); }catch(e){}
+  var list = Object.keys(all).map(function(id){ return Object.assign({id: id}, all[id]); }).sort(function(a, b){ return b.total - a.total; });
+  var tb = $("rk"); tb.innerHTML = "";
+  if(!list.length){ tb.innerHTML = '<tr><td colspan="4">Ninguém pontuou ainda.</td></tr>'; return; }
+  list.slice(0, 20).forEach(function(x, i){
+    var tr = document.createElement("tr");
+    if(ME && x.id === ME.id) tr.className = "me";
+    [i + 1, x.name, Object.keys(x.levels || {}).length, x.total].forEach(function(v){
+      var td = document.createElement("td"); td.textContent = v; tr.appendChild(td);
+    });
+    tb.appendChild(tr);
+  });
+}
+
+function saveCfg(){ store.set("minifax_cfg", JSON.stringify(cfg)); $("tMsg").textContent = "Salvo!"; }
+function syncTeach(){
+  $("tOpen").checked = !!cfg.open;
+  $("tFree").checked = !!cfg.free;
+  $("tDom").value = cfg.domain;
+  var B = $("tLv"); B.innerHTML = "";
+  LV.forEach(function(l, i){
+    var L = document.createElement("label"); L.className = "sw";
+    var c = document.createElement("input"); c.type = "checkbox"; c.checked = !!cfg.rel[i];
+    c.onchange = function(){ cfg.rel[i] = c.checked; saveCfg(); };
+    L.appendChild(c); L.appendChild(document.createTextNode(" " + l.n));
+    B.appendChild(L);
+  });
+}
+function wireTeach(){
+  $("tOpen").onchange = function(e){ cfg.open = e.target.checked; saveCfg(); };
+  $("tFree").onchange = function(e){ cfg.free = e.target.checked; saveCfg(); };
+  $("tSave").onclick = function(){
+    cfg.domain = $("tDom").value.trim().replace(/^@/, "") || "escola.pr.gov.br";
+    $("lblDom").textContent = "@" + cfg.domain;
+    saveCfg();
+  };
+  $("tSavePin").onclick = function(){
+    var np = $("tNewPin").value.trim();
+    if(np.length >= 4){ cfg.pin = np; $("tNewPin").value = ""; saveCfg(); }
+  };
+  $("tRel").onclick = function(){ LV.forEach(function(_, i){ cfg.rel[i] = true; }); syncTeach(); saveCfg(); };
+  $("tLock").onclick = function(){ cfg.rel = {}; syncTeach(); saveCfg(); };
+  $("tReset").onclick = function(){ store.del("minifax_rank"); renderRank(); $("tMsg").textContent = "Ranking zerado."; };
+}
 </script>
 </body>
 </html>
