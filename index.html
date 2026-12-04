@@ -3,126 +3,90 @@
 <head>
 <meta charset="utf-8">
 <title>Mini Fax — pixel art com números</title>
-<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
-<script src="https://accounts.google.com/gsi/client" async defer></script>
+<meta name="viewport" content="width=device-width, initial-scale=1">
 <style>
-:root{--paper:#fbf9f4;--ink:#1b1814;--grid:#a4161a;--ok:#1f7a3d;--mut:#6b6257;--soft:#f0ebe0;--flash:#f4c542;color-scheme:light;box-sizing:border-box;padding-top:env(safe-area-inset-top,0px);padding-bottom:env(safe-area-inset-bottom,0px)}
-@media(prefers-color-scheme:dark){:root:not([data-theme="light"]){--paper:#171411;--ink:#f1ece2;--grid:#e0585c;--ok:#5fd08a;--mut:#a39a8c;--soft:#241f1a;--flash:#d9a91c;color-scheme:dark}}
-:root[data-theme="dark"]{--paper:#171411;--ink:#f1ece2;--grid:#e0585c;--ok:#5fd08a;--mut:#a39a8c;--soft:#241f1a;--flash:#d9a91c;color-scheme:dark}
-html{scroll-padding-top:env(safe-area-inset-top,0px)}
+:root{--paper:#fbf9f4;--ink:#1b1814;--grid:#a4161a;--ok:#1f7a3d;--mut:#6b6257;--soft:#f0ebe0;--flash:#f4c542}
 *{box-sizing:border-box}
-body{margin:0;background:var(--paper);color:var(--ink);font:16px/1.5 "Lato","Helvetica Neue",Arial,sans-serif}
+body{margin:0;background:var(--paper);color:var(--ink);font:16px/1.5 Arial,sans-serif}
 main{max-width:820px;margin:0 auto;padding:20px 16px 40px}
-h1{color:var(--grid);font-size:clamp(26px,5vw,36px);margin:0 0 6px;text-align:center;letter-spacing:-.01em}
+h1{color:var(--grid);font-size:clamp(26px,5vw,36px);margin:0 0 6px;text-align:center}
 .rule{border:0;border-top:1px solid var(--ink);margin:0 0 14px}
 .lead{max-width:62ch;margin:0 auto 18px;color:var(--mut);text-align:center}
 .user-bar{display:flex;justify-content:space-between;align-items:center;flex-wrap:wrap;gap:8px;background:var(--soft);padding:8px 12px;border-radius:4px;margin-bottom:14px;font-size:14px}
-.user-info{display:flex;align-items:center;gap:8px;font-weight:700}
-.user-info img{width:26px;height:26px;border-radius:50%;border:1px solid var(--grid)}
-.badge{background:var(--grid);color:var(--paper);font-size:11px;padding:2px 6px;border-radius:2px;text-transform:uppercase}
+.badge{background:var(--grid);color:#fff;font-size:11px;padding:2px 6px;border-radius:2px;text-transform:uppercase;margin-left:6px}
 .bar{display:flex;flex-wrap:wrap;gap:8px;justify-content:center;margin-bottom:12px}
-button,.chip{font:inherit;font-weight:700;border:1.5px solid var(--grid);background:transparent;color:var(--grid);padding:6px 14px;border-radius:2px;cursor:pointer}
+button{font:inherit;font-weight:700;border:1.5px solid var(--grid);background:transparent;color:var(--grid);padding:6px 14px;border-radius:2px;cursor:pointer}
 button:hover:not(:disabled){background:var(--soft)}
-button:focus-visible,input:focus-visible,textarea:focus-visible{outline:3px solid var(--flash);outline-offset:2px}
-button.on{background:var(--grid);color:var(--paper)}
+button.on{background:var(--grid);color:#fff}
 button.done::after{content:" ✓"}
 button:disabled{opacity:.4;cursor:default}
 button.sm{padding:5px 12px;font-size:14px}
 .status{text-align:center;font-weight:700;margin:6px 0 14px;min-height:1.5em}
 .board{display:flex;gap:18px;justify-content:center;align-items:flex-start;overflow-x:auto;padding:4px 2px 10px}
-.grid{display:grid;border-top:1px solid var(--grid);border-left:1px solid var(--grid);touch-action:none;user-select:none;-webkit-user-select:none;flex:none}
+.grid{display:grid;border-top:1px solid var(--grid);border-left:1px solid var(--grid);touch-action:none;user-select:none;flex:none}
 .grid i{display:block;box-shadow:inset -1px -1px 0 var(--grid)}
 .grid.edit i{cursor:crosshair}
 .grid i.on{background:var(--ink)}
-.grid i.gh{background:color-mix(in srgb,var(--grid) 40%,transparent)}
+.grid i.gh{background:rgba(164,22,26,.35)}
 .grid i.sc:not(.on){background:var(--flash)}
 .grid i.sc.on{background:var(--grid)}
 .codes{padding-top:1px;flex:none}
-.cd{height:var(--cs);line-height:var(--cs);font-weight:800;font-size:max(11px,calc(var(--cs)*.6));white-space:nowrap;min-width:120px;font-variant-numeric:tabular-nums;transition:color .15s}
+.cd{height:var(--cs);line-height:var(--cs);font-weight:800;font-size:max(11px,calc(var(--cs)*.6));white-space:nowrap;min-width:120px}
 .cd.ok{color:var(--ok)}
-.cd.ok::after{content:" ✓";font-weight:700}
+.cd.ok::after{content:" ✓"}
 .cd.hint{background:var(--flash);color:#1b1814}
-.cd input{width:124px;height:var(--cs);padding:0 4px;font:inherit;color:var(--ink);background:transparent;border:1px solid var(--grid);border-radius:0}
+.cd input{width:124px;height:var(--cs);padding:0 4px;font:inherit;color:var(--ink);background:transparent;border:1px solid var(--grid)}
 .cd.ok input{border-color:var(--ok);color:var(--ok)}
 .win{display:none;max-width:460px;margin:8px auto 0;padding:14px 16px;border:2px solid var(--ok);text-align:center}
 .win.show{display:block}
 .win strong{display:block;color:var(--ok);font-size:20px}
-.win .bar{margin:10px 0 0}
 .free{display:none;max-width:560px;margin:10px auto 0}
 .free.show{display:block}
-.free label{font-weight:700;margin-right:10px}
-.free input[type=number]{width:60px;font:inherit;padding:3px 6px;background:transparent;color:var(--ink);border:1.5px solid var(--grid)}
-textarea{width:100%;min-height:130px;margin:8px 0;font:600 14px/1.4 ui-monospace,Menlo,Consolas,monospace;background:var(--soft);color:var(--ink);border:1.5px solid var(--grid);padding:8px}
-details{max-width:560px;margin:22px auto 0;color:var(--mut)}
-summary{cursor:pointer;font-weight:700;color:var(--ink)}
-footer{text-align:center;color:var(--mut);font-size:13px;margin-top:28px}
-footer a{color:inherit}
+.free input[type=number]{width:60px;font:inherit;padding:3px 6px;border:1.5px solid var(--grid)}
+textarea{width:100%;min-height:130px;margin:8px 0;font:600 14px/1.4 monospace;background:var(--soft);border:1.5px solid var(--grid);padding:8px}
 [hidden]{display:none!important}
 
 /* Tela de Login */
-.login-box{max-width:450px;margin:20px auto;padding:24px 20px;border:2px solid var(--grid);background:var(--soft);text-align:center;border-radius:4px}
+.login-box{max-width:440px;margin:20px auto;padding:24px 20px;border:2px solid var(--grid);background:var(--soft);text-align:center;border-radius:4px}
 .login-box h2{margin:0 0 8px;color:var(--grid);font-size:22px}
-.login-box p{margin:0 0 14px;font-size:15px}
-.g-wrap{display:flex;justify-content:center;margin:10px 0}
-.form-stack{display:flex;flex-direction:column;gap:10px;max-width:340px;margin:10px auto 0;text-align:left}
+.form-stack{display:flex;flex-direction:column;gap:10px;max-width:340px;margin:12px auto 0;text-align:left}
 .form-stack label{font-size:13px;font-weight:700;margin-bottom:-6px}
-.form-stack input{width:100%;font:inherit;padding:8px 10px;border:1.5px solid var(--grid);background:var(--paper);color:var(--ink);border-radius:2px}
-.btn-google-mock{display:flex;align-items:center;justify-content:center;gap:10px;width:100%;padding:10px 14px;background:#fff;color:#1f1f1f;border:1.5px solid #747775;border-radius:4px;font-weight:700;cursor:pointer}
-.btn-google-mock:hover{background:#f4f4f4}
+.form-stack input{width:100%;font:inherit;padding:8px 10px;border:1.5px solid var(--grid);background:#fff;border-radius:2px}
+.btn-main{width:100%;padding:10px 14px;background:var(--grid);color:#fff;border:none;border-radius:3px;font-weight:700;cursor:pointer}
+.btn-main:hover{opacity:.9}
 .err-msg{color:#b00020;background:#fdecea;border:1px solid #f5c2c7;padding:8px 12px;border-radius:3px;font-size:14px;font-weight:700;margin-top:12px}
-.divider{display:flex;align-items:center;gap:10px;margin:20px 0 14px;color:var(--mut);font-size:13px;font-weight:700}
+.divider{display:flex;align-items:center;gap:10px;margin:20px 0 12px;color:var(--mut);font-size:13px;font-weight:700}
 .divider::before,.divider::after{content:"";flex:1;border-top:1px solid var(--mut);opacity:.4}
-.pin-row{display:flex;gap:8px;justify-content:center;margin-top:8px}
-.pin-row input{width:140px;font:inherit;padding:6px 10px;border:1.5px solid var(--grid);background:var(--paper);color:var(--ink);text-align:center;letter-spacing:2px}
-
+.pin-row{display:flex;gap:8px;justify-content:center}
+.pin-row input{width:140px;font:inherit;padding:6px 10px;border:1.5px solid var(--grid);background:#fff;text-align:center;letter-spacing:2px}
 .sw{display:flex;gap:8px;align-items:center;margin:6px 0;font-weight:700}
 #teach,#rank{max-width:560px;margin:0 auto}
-#teach h2{color:var(--grid);margin:4px 0 10px}
-#teach input[type=text]{font:inherit;width:180px;padding:3px 6px;background:transparent;color:var(--ink);border:1.5px solid var(--grid)}
 table{width:100%;border-collapse:collapse}
 th,td{padding:6px 10px;border-bottom:1px solid var(--grid);text-align:left}
 tr.me{background:var(--soft);font-weight:800}
-@media(prefers-reduced-motion:reduce){*{transition:none!important}}
 </style>
 </head>
 <body>
 <main>
 <h1>Mini Fax</h1>
 <hr class="rule">
-<p class="lead">Uma imagem vira números: cada linha conta quantos quadrados brancos, depois pretos, depois brancos de novo, e assim por diante. Pinte, decifre e crie.</p>
+<p class="lead">Uma imagem vira números: cada linha conta quantos quadrados brancos, depois pretos, depois brancos de novo. Pinte, decifre e crie.</p>
 
-<!-- Barra do Usuário Logado -->
 <div class="user-bar" id="userBar" hidden>
-  <div class="user-info">
-    <img id="uPic" src="" alt="" hidden>
-    <span id="uName"></span>
-    <span class="badge" id="uRole">Aluno</span>
-  </div>
-  <div>
-    <button class="sm" id="btnLogout" type="button">Sair</button>
-  </div>
+  <div><strong id="uName"></strong><span class="badge" id="uRole">Aluno</span></div>
+  <button class="sm" id="btnLogout" type="button">Sair</button>
 </div>
 
-<!-- Tela de Autenticação -->
 <section class="login-box" id="authScreen">
   <h2>Acesso do Aluno</h2>
-  <p>Entre com sua conta institucional <strong id="lblDom">@escola.pr.gov.br</strong> para jogar e registrar seus pontos no ranking.</p>
-
-  <!-- Botão oficial Google (aparece quando GOOGLE_CLIENT_ID estiver configurado) -->
-  <div class="g-wrap" id="googleBtnContainer" hidden></div>
-
-  <!-- Formulário direto @escola.pr.gov.br (sempre funcional mesmo sem servidor/API) -->
-  <div class="form-stack" id="directLoginForm">
-    <label for="inpNome">Nome completo do aluno</label>
-    <input type="text" id="inpNome" placeholder="Ex.: Maria Silva" autocomplete="name">
-    <label for="inpEmail">E-mail institucional (@escola.pr.gov.br)</label>
-    <input type="email" id="inpEmail" placeholder="seunome@escola.pr.gov.br" autocomplete="email">
-    <button type="button" class="btn-google-mock" id="btnAlunoLogin">
-      <svg width="18" height="18" viewBox="0 0 48 48"><path fill="#EA4335" d="M24 9.5c3.54 0 6.71 1.22 9.21 3.6l6.85-6.85C35.9 2.38 30.47 0 24 0 14.62 0 6.51 5.38 2.56 13.22l7.98 6.19C12.43 13.72 17.74 9.5 24 9.5z"/><path fill="#4285F4" d="M46.98 24.55c0-1.57-.15-3.09-.38-4.55H24v9.02h12.94c-.58 2.96-2.26 5.48-4.78 7.18l7.73 6c4.51-4.18 7.09-10.36 7.09-17.65z"/><path fill="#FBBC05" d="M10.53 28.59c-.48-1.45-.76-2.99-.76-4.59s.27-3.14.76-4.59l-7.98-6.19C.92 16.46 0 20.12 0 24c0 3.88.92 7.54 2.56 10.78l7.97-6.19z"/><path fill="#34A853" d="M24 48c6.48 0 11.93-2.13 15.89-5.81l-7.73-6c-2.15 1.45-4.92 2.3-8.16 2.3-6.26 0-11.57-4.22-13.47-9.91l-7.98 6.19C6.51 42.62 14.62 48 24 48z"/></svg>
-      Entrar com @escola.pr.gov.br
-    </button>
+  <p>Entre com seu e-mail institucional <strong id="lblDom">@escola.pr.gov.br</strong>.</p>
+  <div class="form-stack">
+    <label for="inpNome">Nome completo</label>
+    <input type="text" id="inpNome" placeholder="Ex.: Maria Silva">
+    <label for="inpEmail">E-mail institucional</label>
+    <input type="email" id="inpEmail" placeholder="seunome@escola.pr.gov.br">
+    <button type="button" class="btn-main" id="btnAlunoLogin">Entrar com @escola.pr.gov.br</button>
   </div>
-
   <div class="err-msg" id="authErr" hidden></div>
 
   <div class="divider">Acesso do Professor</div>
@@ -132,10 +96,8 @@ tr.me{background:var(--soft);font-weight:800}
   </div>
 </section>
 
-<!-- Navegação Principal -->
 <div class="bar" id="views" hidden></div>
 
-<!-- Tela do Jogo -->
 <section id="play" hidden>
   <div class="bar" id="modes"></div>
   <div class="bar" id="levels"></div>
@@ -145,555 +107,267 @@ tr.me{background:var(--soft);font-weight:800}
   <div class="win" id="win">
     <strong>Transmissão completa!</strong>
     <span id="winTxt"></span>
-    <div class="bar">
+    <div class="bar" style="margin-top:10px">
       <button type="button" id="again">Transmitir de novo</button>
       <button type="button" id="next">Próximo nível</button>
     </div>
   </div>
   <div class="free" id="free">
-    <p><label for="fw">Largura</label><input id="fw" type="number" min="3" max="24" value="8"> <label for="fh" style="margin-left:10px">Altura</label><input id="fh" type="number" min="3" max="24" value="8"></p>
-    <label for="ta">Códigos (um por linha)</label>
+    <p><label for="fw">Largura</label> <input id="fw" type="number" min="3" max="24" value="8"> <label for="fh" style="margin-left:10px">Altura</label> <input id="fh" type="number" min="3" max="24" value="8"></p>
     <textarea id="ta" spellcheck="false" placeholder="Ex.: 1,3,1"></textarea>
     <div class="bar" style="justify-content:flex-start">
-      <button type="button" id="draw">Desenhar a partir dos códigos</button>
+      <button type="button" id="draw">Desenhar</button>
       <button type="button" id="clear">Limpar</button>
       <button type="button" id="copy">Copiar códigos</button>
     </div>
   </div>
 </section>
 
-<!-- Tela do Ranking -->
 <section id="rank" hidden>
   <table>
     <thead><tr><th>#</th><th>Aluno</th><th>Desafios</th><th>Pontos</th></tr></thead>
     <tbody id="rk"></tbody>
   </table>
-  <p class="lead" style="margin-top:12px">Cada desafio vale até 100 pontos × o número do nível. Dicas e demora descontam pontos. Vale o melhor resultado de cada desafio.</p>
 </section>
 
-<!-- Painel do Professor -->
 <section id="teach" hidden>
   <h2>Painel do professor</h2>
   <label class="sw"><input type="checkbox" id="tOpen"> Jogo aberto para os alunos</label>
   <p style="margin:10px 0 2px;font-weight:700">Desafios liberados</p>
   <div id="tLv"></div>
   <label class="sw"><input type="checkbox" id="tFree"> Liberar o modo Criar</label>
-  <p><label for="tDom" style="font-weight:700">Domínio permitido: @</label><input type="text" id="tDom" value="escola.pr.gov.br"> <button type="button" id="tSave">Salvar</button></p>
-  <p><label for="tNewPin" style="font-weight:700">Alterar PIN do Professor: </label><input type="text" id="tNewPin" placeholder="Novo PIN" style="width:110px"> <button type="button" id="tSavePin">Alterar</button></p>
+  <p><label for="tDom"><strong>Domínio: @</strong></label><input type="text" id="tDom" value="escola.pr.gov.br"> <button type="button" id="tSave">Salvar</button></p>
+  <p><label for="tNewPin"><strong>Novo PIN: </strong></label><input type="text" id="tNewPin" placeholder="Ex.: 1234" style="width:110px"> <button type="button" id="tSavePin">Alterar</button></p>
   <div class="bar" style="justify-content:flex-start">
     <button type="button" id="tRel">Liberar todos</button>
     <button type="button" id="tLock">Bloquear todos</button>
     <button type="button" id="tReset">Zerar ranking</button>
   </div>
-  <p id="tMsg" style="font-weight:700" aria-live="polite"></p>
+  <p id="tMsg" style="font-weight:700"></p>
 </section>
-
-<details><summary>Como ler os números</summary>
-<p>Comece sempre pelo branco. Em <b>1,3,1</b> (5 quadrados): 1 branco, 3 pretos, 1 branco. Se a linha começa preta, o primeiro número é <b>0</b>: <b>0,1,3,1</b> é 1 preto, 3 brancos, 1 preto. A soma de cada linha é sempre a largura da imagem.</p>
-<p><b>Decifrar:</b> pinte a grade (clique ou arraste) até cada linha combinar com o código. <b>Codificar:</b> olhe a imagem e escreva o código de cada linha. <b>Criar:</b> desenhe livre e veja os números aparecerem, ou digite códigos e veja a imagem.</p></details>
-<footer>Baseado na atividade Mini Fax de Computação Desplugada — <a href="https://desplugada.ime.unicamp.br" target="_blank" rel="noopener">desplugada.ime.unicamp.br</a></footer>
 </main>
 
-<script src="https://www.gstatic.com/firebasejs/10.12.2/firebase-app-compat.js"></script>
-<script src="https://www.gstatic.com/firebasejs/10.12.2/firebase-firestore-compat.js"></script>
-
 <script>
-// ============================================================================
-// CONFIGURAÇÕES OPCIONAIS (O JOGO JÁ FUNCIONA SEM PREENCHER NADA AQUI)
-// ============================================================================
-const GOOGLE_CLIENT_ID = ""; // Cole aqui seu Client ID do Google Cloud para ativar o botão OAuth real
-const DEFAULT_PROF_PIN = "2026"; // PIN padrão do professor
+document.addEventListener("DOMContentLoaded", function(){
+  const LV=[
+    {n:"Letra a",c:["1,3,1","4,1","1,4","0,1,3,1","0,1,3,1","1,4"]},
+    {n:"Imagem 1",c:["4,11,3","4,9,2,1,2","4,9,2,1,2","4,11,3","4,9,5","4,9,5","5,7,6","0,17,1","1,15,2"]},
+    {n:"Imagem 2",c:["6,5,2,3,2","4,2,5,2,3,1,1","3,1,9,1,2,1,1","3,1,9,1,1,1,2","2,1,11,1,3","2,1,10,2,3","2,1,9,1,1,1,3","2,1,8,1,2,1,3","2,1,7,1,3,1,3","1,1,1,1,4,2,3,1,4","0,1,2,1,2,2,5,1,4","0,1,3,2,5,2,5","1,3,2,5,7"]},
+    {n:"Imagem 3",c:["6,6,6","5,1,2,2,2,1,5","6,6,6","4,2,6,2,4","3,1,10,1,3","2,1,12,1,2","2,1,3,1,4,1,3,1,2","1,2,12,2,1","0,1,16,1","0,1,6,1,2,1,6,1","0,1,7,2,7,1","1,1,14,1,1","2,1,12,1,2","2,1,5,2,5,1,2","3,1,10,1,3","4,2,6,2,4","6,6,6"]}
+  ];
+  const $=id=>document.getElementById(id);
+  const dec=(s,w)=>{const r=[];let b=0;for(const k of s.split(",")){for(let i=0;i<+k;i++)r.push(b);b^=1}while(w&&r.length<w)r.push(0);return r};
+  const enc=r=>{const o=[];let b=0,n=0;for(const v of r){if(v===b)n++;else{o.push(n);b=v;n=1}}o.push(n);return o.join(",")};
+  const MODES={dec:"Decifrar",cod:"Codificar",free:"Criar"};
 
-const FIREBASE_CONFIG = {
-  apiKey: "",
-  authDomain: "",
-  projectId: "",
-  storageBucket: "",
-  messagingSenderId: "",
-  appId: ""
-};
-// ============================================================================
+  const store={
+    get(k){try{return localStorage.getItem(k)}catch(e){return null}},
+    set(k,v){try{localStorage.setItem(k,v)}catch(e){}},
+    del(k){try{localStorage.removeItem(k)}catch(e){}}
+  };
 
-const LV=[
-{n:"Letra a",c:["1,3,1","4,1","1,4","0,1,3,1","0,1,3,1","1,4"]},
-{n:"Imagem 1",c:["4,11,3","4,9,2,1,2","4,9,2,1,2","4,11,3","4,9,5","4,9,5","5,7,6","0,17,1","1,15,2"]},
-{n:"Imagem 2",c:["6,5,2,3,2","4,2,5,2,3,1,1","3,1,9,1,2,1,1","3,1,9,1,1,1,2","2,1,11,1,3","2,1,10,2,3","2,1,9,1,1,1,3","2,1,8,1,2,1,3","2,1,7,1,3,1,3","1,1,1,1,4,2,3,1,4","0,1,2,1,2,2,5,1,4","0,1,3,2,5,2,5","1,3,2,5,7"]},
-{n:"Imagem 3",c:["6,6,6","5,1,2,2,2,1,5","6,6,6","4,2,6,2,4","3,1,10,1,3","2,1,12,1,2","2,1,3,1,4,1,3,1,2","1,2,12,2,1","0,1,16,1","0,1,6,1,2,1,6,1","0,1,7,2,7,1","1,1,14,1,1","2,1,12,1,2","2,1,5,2,5,1,2","3,1,10,1,3","4,2,6,2,4","6,6,6"]}
-];
+  let ME=null, isT=false;
+  let cfg={open:true, domain:"escola.pr.gov.br", rel:{0:true,1:true,2:true,3:true}, free:false, pin:"2026"};
+  try{const sc=JSON.parse(store.get("minifax_cfg")||"null");if(sc)cfg={...cfg,...sc};}catch(e){}
+  let done={};
+  try{done=JSON.parse(store.get("minifax_done")||"{}")}catch(e){}
 
-const dec=(s,w)=>{const r=[];let b=0;for(const k of s.split(",")){for(let i=0;i<+k;i++)r.push(b);b^=1}while(w&&r.length<w)r.push(0);return r};
-const enc=r=>{const o=[];let b=0,n=0;for(const v of r){if(v===b)n++;else{o.push(n);b=v;n=1}}o.push(n);return o.join(",")};
-const $=s=>document.getElementById(s);
-const MODES={dec:"Decifrar",cod:"Codificar",free:"Criar"};
+  let t0=Date.now(), mode="dec", lvl=0, grid=[], T=[], tc=[], w=0, h=0, moves=0, hints=0, won=false, paint=null, gridEl=null, rows=[];
 
-// Wrapper seguro para armazenamento (evita falhas em ambientes/iframes bloqueados)
-const store={
-  get(k){try{return localStorage.getItem(k)}catch(e){return null}},
-  set(k,v){try{localStorage.setItem(k,v)}catch(e){}},
-  del(k){try{localStorage.removeItem(k)}catch(e){}}
-};
+  $("lblDom").textContent="@"+cfg.domain;
+  $("inpEmail").placeholder="seunome@"+cfg.domain;
 
-let ME=null, isT=false, db=null, useFirebase=false;
-let cfg={open:true, domain:"escola.pr.gov.br", rel:{0:true,1:true,2:true,3:true}, free:false, pin:DEFAULT_PROF_PIN};
-let t0=Date.now(), mode="dec", lvl=0, grid=[], T=[], tc=[], w=0, h=0, moves=0, hints=0, won=false, paint=null, gridEl=null, rows=[], done={};
-
-try{done=JSON.parse(store.get("minifax_done")||"{}")}catch(e){}
-const saveDone=()=>store.set("minifax_done",JSON.stringify(done));
-
-function initStorage(){
-  if(FIREBASE_CONFIG.apiKey && FIREBASE_CONFIG.projectId && window.firebase){
-    try{
-      firebase.initializeApp(FIREBASE_CONFIG);
-      db=firebase.firestore();
-      useFirebase=true;
-      db.doc("minifax/config").onSnapshot(s=>{
-        if(s.exists){
-          cfg={...cfg,...s.data()};
-          $("lblDom").textContent="@"+cfg.domain;
-          if(ME) applyCfg();
-        }
-      });
-    }catch(e){}
+  function showErr(msg){$("authErr").textContent=msg;$("authErr").hidden=false;}
+  function domOk(email){
+    const p=email.toLowerCase().trim().split("@");
+    return p.length===2 && p[0].length>0 && p[1]===cfg.domain.toLowerCase().replace(/^@/,"");
   }
-  if(!useFirebase){
-    try{
-      const savedCfg=JSON.parse(store.get("minifax_cfg")||"null");
-      if(savedCfg) cfg={...cfg,...savedCfg};
-    }catch(e){}
-    $("lblDom").textContent="@"+cfg.domain;
-    $("inpEmail").placeholder="seunome@"+cfg.domain;
-    window.addEventListener("storage",e=>{
-      if(e.key==="minifax_cfg"&&e.newValue){cfg={...cfg,...JSON.parse(e.newValue)};if(ME)applyCfg();}
-      if(e.key==="minifax_rank"&&ME)renderLocalRank();
+
+  function doAluno(){
+    const nome=$("inpNome").value.trim(), email=$("inpEmail").value.trim().toLowerCase();
+    if(!nome){showErr("Digite seu nome completo.");return;}
+    if(!domOk(email)){showErr("Use um e-mail terminado em @"+cfg.domain);return;}
+    ME={id:email,name:nome,email};isT=false;enterApp();
+  }
+
+  function doProf(){
+    if($("profPin").value.trim()===String(cfg.pin||"2026")){
+      ME={id:"professor",name:"Professor(a)",email:"docente@"+cfg.domain};
+      isT=true;$("profPin").value="";enterApp();
+    } else showErr("PIN incorreto. O padrão é 2026.");
+  }
+
+  $("btnAlunoLogin").onclick=doAluno;
+  $("inpEmail").onkeydown=e=>{if(e.key==="Enter")doAluno()};
+  $("btnProfLogin").onclick=doProf;
+  $("profPin").onkeydown=e=>{if(e.key==="Enter")doProf()};
+  $("btnLogout").onclick=()=>{
+    ME=null;isT=false;
+    $("userBar").hidden=true;$("views").hidden=true;
+    ["play","rank","teach"].forEach(k=>$(k).hidden=true);
+    $("authErr").hidden=true;$("authScreen").hidden=false;
+  };
+
+  const relOk=i=>isT||(cfg.open&&!!cfg.rel[i]);
+  const freeOk=()=>isT||(cfg.open&&!!cfg.free);
+
+  function enterApp(){
+    $("authScreen").hidden=true;$("authErr").hidden=true;
+    $("userBar").hidden=false;$("views").hidden=false;
+    $("uName").textContent=isT?"Painel Docente":`${ME.name} (${ME.email})`;
+    $("uRole").textContent=isT?"Professor":"Aluno";
+    nav();renderRank();
+    if(isT){wireTeach();syncTeach();view("teach");}
+    else{lvl=LV.findIndex((_,i)=>relOk(i));load();}
+  }
+
+  function view(v){
+    ["play","rank","teach"].forEach(k=>$(k).hidden=k!==v);
+    document.querySelectorAll("#views button").forEach(b=>b.classList.toggle("on",b.dataset.v===v));
+    if(v==="play"&&!gridEl){lvl=LV.findIndex((_,i)=>relOk(i));load();}
+  }
+
+  function nav(){
+    const V=$("views");V.innerHTML="";
+    [["play","Jogar"],["rank","Ranking"],...(isT?[["teach","Professor"]]:[])].forEach(([v,t])=>{
+      const b=document.createElement("button");b.type="button";b.textContent=t;b.dataset.v=v;b.onclick=()=>view(v);V.appendChild(b);
+    });
+    view("play");
+  }
+
+  function load(){
+    won=false;moves=0;hints=0;t0=Date.now();$("win").classList.remove("show");
+    if(mode!=="free"&&lvl<0){chrome();$("board").innerHTML="";gridEl=null;$("stat").textContent="Aguardando o professor liberar um desafio.";return;}
+    if(mode!=="free"){tc=LV[lvl].c;w=dec(tc[0]).length;h=tc.length;T=tc.map(c=>dec(c,w));grid=T.map(r=>r.map(()=>0));}
+    else if(!grid.length||grid.length!==h){grid=Array.from({length:h=+$("fh").value},()=>Array(w=+$("fw").value).fill(0));}
+    chrome();render();
+  }
+
+  function chrome(){
+    $("modes").innerHTML="";
+    for(const k in MODES){
+      const b=document.createElement("button");b.type="button";b.textContent=MODES[k];
+      b.className=k===mode?"on":"";b.disabled=k==="free"&&!freeOk();
+      b.onclick=()=>{mode=k;if(k==="free"){w=+$("fw").value;h=+$("fh").value;grid=[];}load();};
+      $("modes").appendChild(b);
+    }
+    $("levels").innerHTML="";
+    if(mode!=="free")LV.forEach((l,i)=>{
+      const b=document.createElement("button");b.type="button";
+      b.textContent=l.n+(relOk(i)?"":" 🔒");b.disabled=!relOk(i);
+      b.className=(i===lvl?"on ":"")+(done[mode+i]?"done":"");
+      b.onclick=()=>{lvl=i;load();};$("levels").appendChild(b);
+    });
+    $("free").classList.toggle("show",mode==="free");
+    $("tools").innerHTML="";
+    if(mode!=="free"){
+      const hb=document.createElement("button");hb.type="button";hb.textContent="Dica";hb.onclick=hint;$("tools").appendChild(hb);
+      const rb=document.createElement("button");rb.type="button";rb.textContent="Recomeçar";rb.onclick=load;$("tools").appendChild(rb);
+    }
+  }
+
+  function render(){
+    const cs=Math.max(16,Math.min(38,Math.floor((Math.min(innerWidth,820)-180)/w)));
+    const B=$("board");B.innerHTML="";B.style.setProperty("--cs",cs+"px");
+    const data=mode==="cod"?T:grid;
+    gridEl=document.createElement("div");gridEl.className="grid"+(mode==="cod"?"":" edit");
+    gridEl.style.gridTemplateColumns=`repeat(${w},${cs}px)`;gridEl.style.gridAutoRows=cs+"px";
+    data.forEach((r,y)=>r.forEach((v,x)=>{const c=document.createElement("i");c.dataset.x=x;c.dataset.y=y;if(v)c.className="on";gridEl.appendChild(c);}));
+    const col=document.createElement("div");col.className="codes";rows=[];
+    for(let y=0;y<h;y++){
+      const d=document.createElement("div");d.className="cd";
+      if(mode==="dec")d.textContent=tc[y];
+      else if(mode==="cod"){
+        const i=document.createElement("input");i.inputMode="numeric";
+        i.oninput=()=>{d.classList.toggle("ok",i.value.replace(/[^\d,]/g,"")===tc[y]);update();};
+        d.appendChild(i);
+      }
+      col.appendChild(d);rows.push(d);
+    }
+    B.append(gridEl,col);update();
+  }
+
+  function update(){
+    if(mode==="free"){
+      rows.forEach((d,y)=>d.textContent=enc(grid[y]));
+      if(document.activeElement!==$("ta"))$("ta").value=grid.map(enc).join("\n");
+      $("stat").textContent=w+" × "+h+" pixels";return;
+    }
+    if(mode==="dec")rows.forEach((d,y)=>d.classList.toggle("ok",enc(grid[y])===tc[y]));
+    const n=rows.filter(d=>d.classList.contains("ok")).length;
+    $("stat").textContent="Linhas certas: "+n+" de "+h;
+    if(n===h&&!won)win();
+  }
+
+  function win(){
+    won=true;done[mode+lvl]=1;store.set("minifax_done",JSON.stringify(done));chrome();
+    const sec=Math.round((Date.now()-t0)/1000);
+    const pts=Math.max(10,100-hints*20-Math.floor(sec/6))*(lvl+1);
+    if(!isT){
+      let all={};try{all=JSON.parse(store.get("minifax_rank")||"{}")}catch(e){}
+      const cur=all[ME.id]||{name:ME.name,levels:{},total:0};
+      if((cur.levels[mode+lvl]||0)<pts){
+        cur.levels[mode+lvl]=pts;cur.total=Object.values(cur.levels).reduce((a,b)=>a+b,0);
+        all[ME.id]=cur;store.set("minifax_rank",JSON.stringify(all));renderRank();
+      }
+    }
+    $("winTxt").textContent=" +"+pts+" pontos"+(isT?" (professor).":".");
+    const nx=$("next"),hasN=LV.some((_,i)=>i>lvl&&relOk(i));
+    nx.disabled=!hasN&&!freeOk();nx.textContent=hasN?"Próximo nível":"Criar a minha";
+    $("win").classList.add("show");scan();
+  }
+
+  function scan(){
+    const cells=[...gridEl.children];
+    for(let y=0;y<h;y++)setTimeout(()=>{cells.slice(y*w,y*w+w).forEach(c=>c.classList.add("sc"));setTimeout(()=>cells.slice(y*w,y*w+w).forEach(c=>c.classList.remove("sc")),170)},y*110);
+  }
+  function hint(){
+    if(won)return;const y=rows.findIndex(d=>!d.classList.contains("ok"));if(y<0)return;hints++;
+    if(mode==="cod"){rows[y].querySelector("input").value=tc[y];rows[y].classList.add("ok");update();return;}
+    rows[y].classList.add("hint");
+    const cells=[...gridEl.children].slice(y*w,y*w+w);cells.forEach((c,x)=>{if(T[y][x])c.classList.add("gh")});
+    setTimeout(()=>{rows[y].classList.remove("hint");cells.forEach(c=>c.classList.remove("gh"))},2400);
+  }
+
+  function setC(c){const x=+c.dataset.x,y=+c.dataset.y;ifgrid[y][x]!==paint[x]=paint;c.classList.toggle("on",!!paint);moves++;update();}}
+  $("board").onpointerdown=e=>{const c=e.target.closest("i");if(!c||mode==="cod"||won)return;e.preventDefault();paint=grid[c.dataset.y][c.dataset.x]?0:1;setC(c);};
+  window.onpointermove=e=>{if(paint===null)return;const c=document.elementFromPoint(e.clientX,e.clientY);if(c&&c.tagName==="I"&&c.parentNode===gridEl)setC(c);};
+  window.onpointerup=window.onpointercancel=()=>paint=null;
+  $("next").onclick=()=>{const n=LV.findIndex((_,i)=>i>lvl&&relOk(i));if(n>=0)lvl=n;else if(freeOk()){mode="free";grid=[];}load();};
+  $("again").onclick=scan;
+  $("fw").onchange=$("fh").onchange=()=>{const nw=Math.min(24,Math.max(3,+$("fw").value||8)),nh=Math.min(24,Math.max(3,+$("fh").value||8));grid=Array.from({length:nh},(_,y)=>Array.from({length:nw},(_,x)=>(grid[y]&&grid[y][x])||0));w=nw;h=nh;render();};
+  $("clear").onclick=()=>{grid=grid.map(r=>r.map(()=>0));render();};
+  $("draw").onclick=()=>{const ls=$("ta").value.split("\n").map(s=>s.replace(/[^\d,]/g,"")).filter(Boolean).slice(0,24);if(!ls.length)return;const W=Math.min(24,Math.max(...ls.map(l=>dec(l).length)));grid=ls.map(l=>dec(l,W).slice(0,W));w=W;h=ls.length;$("fw").value=w;$("fh").value=h;render();};
+  $("copy").onclick=()=>{navigator.clipboard?.writeText(grid.map(enc).join("\n"));$("stat").textContent="Códigos copiados.";};
+
+  function renderRank(){
+    let all={};try{all=JSON.parse(store.get("minifax_rank")||"{}")}catch(e){}
+    const list=Object.entries(all).map(([id,v])=>({id,...v})).sort((a,b)=>b.total-a.total);
+    const tb=$("rk");tb.innerHTML="";
+    if(!list.length){tb.innerHTML='<tr><td colspan="4">Ninguém pontuou ainda.</td></tr>';return;}
+    list.slice(0,20).forEach((x,i)=>{
+      const tr=document.createElement("tr");if(ME&&x.id===ME.id)tr.className="me";
+      [i+1,x.name,Object.keys(x.levels||{}).length,x.total].forEach(v=>{const td=document.createElement("td");td.textContent=v;tr.appendChild(td);});
+      tb.appendChild(tr);
     });
   }
-}
 
-function decodeJwt(token){
-  try{
-    const base64Url=token.split('.')[1];
-    const base64=base64Url.replace(/-/g,'+').replace(/_/g,'/');
-    const jsonPayload=decodeURIComponent(atob(base64).split('').map(c=>'%' + ('00' + c.charCodeAt(0).toString(16)).slice(-2)).join(''));
-    return JSON.parse(jsonPayload);
-  }catch(e){return null;}
-}
-
-function domOk(email){
-  if(!email) return false;
-  const parts=email.toLowerCase().trim().split("@");
-  if(parts.length!==2 || !parts[0]) return false;
-  const target=String(cfg.domain||"escola.pr.gov.br").toLowerCase().replace(/^@/,"");
-  return parts[1]===target;
-}
-
-function handleGoogleResponse(response){
-  const payload=decodeJwt(response.credential);
-  if(!payload || !payload.email){
-    showAuthErr("Não foi possível ler os dados da conta Google.");
-    return;
+  function saveCfg(){store.set("minifax_cfg",JSON.stringify(cfg));$("tMsg").textContent="Salvo!";}
+  function syncTeach(){
+    $("tOpen").checked=!!cfg.open;$("tFree").checked=!!cfg.free;$("tDom").value=cfg.domain;
+    const B=$("tLv");B.innerHTML="";
+    LV.forEach((l,i)=>{const L=document.createElement("label");L.className="sw";const c=document.createElement("input");c.type="checkbox";c.checked=!!cfg.rel[i];c.onchange=()=>{cfg.rel[i]=c.checked;saveCfg();};L.append(c,l.n);B.appendChild(L);});
   }
-  if(!domOk(payload.email)){
-    showAuthErr(`Acesso negado para ${payload.email}. Utilize sua conta institucional @${cfg.domain}.`);
-    if(window.google && google.accounts) google.accounts.id.disableAutoSelect();
-    return;
+  function wireTeach(){
+    $("tOpen").onchange=e=>{cfg.open=e.target.checked;saveCfg();};
+    $("tFree").onchange=e=>{cfg.free=e.target.checked;saveCfg();};
+    $("tSave").onclick=()=>{cfg.domain=$("tDom").value.trim().replace(/^@/,"")||"escola.pr.gov.br";$("lblDom").textContent="@"+cfg.domain;saveCfg();};
+    $("tSavePin").onclick=()=>{const np=$("tNewPin").value.trim();if(np.length>=4){cfg.pin=np;$("tNewPin").value="";saveCfg();}};
+    $("tRel").onclick=()=>{LV.forEach((_,i)=>cfg.rel[i]=true);syncTeach();saveCfg();};
+    $("tLock").onclick=()=>{cfg.rel={};syncTeach();saveCfg();};
+    $("tReset").onclick=()=>{store.del("minifax_rank");renderRank();$("tMsg").textContent="Ranking zerado.";};
   }
-  ME={
-    id: payload.sub || payload.email.toLowerCase(),
-    name: payload.name || payload.email.split("@")[0],
-    email: payload.email.toLowerCase(),
-    picture: payload.picture || ""
-  };
-  isT=false;
-  enterApp();
-}
-
-function showAuthErr(msg){
-  const el=$("authErr");
-  el.textContent=msg;
-  el.hidden=false;
-}
-
-function initGoogleOAuth(){
-  if(!GOOGLE_CLIENT_ID || GOOGLE_CLIENT_ID.startsWith("COLE_SEU")) return;
-  const check=()=>{
-    if(window.google && google.accounts && google.accounts.id){
-      google.accounts.id.initialize({
-        client_id: GOOGLE_CLIENT_ID,
-        callback: handleGoogleResponse,
-        hd: cfg.domain
-      });
-      $("googleBtnContainer").hidden=false;
-      google.accounts.id.renderButton($("googleBtnContainer"), {
-        theme: "outline", size: "large", text: "signin_with", shape: "rectangular"
-      });
-    } else {
-      setTimeout(check, 250);
-    }
-  };
-  check();
-}
-
-// Login direto do Aluno com @escola.pr.gov.br
-function doAlunoLogin(){
-  const nome=$("inpNome").value.trim();
-  const email=$("inpEmail").value.trim().toLowerCase();
-  if(!nome){
-    showAuthErr("Por favor, digite seu nome completo.");
-    $("inpNome").focus();
-    return;
-  }
-  if(!domOk(email)){
-    showAuthErr(`E-mail inválido. Use uma conta institucional terminada em @${cfg.domain}`);
-    $("inpEmail").focus();
-    return;
-  }
-  ME={id:email, name:nome, email:email, picture:""};
-  isT=false;
-  enterApp();
-}
-
-// Login do Professor com PIN
-function doProfLogin(){
-  const pin=$("profPin").value.trim();
-  const expected=String(cfg.pin || DEFAULT_PROF_PIN);
-  if(pin === expected){
-    ME={id:"professor", name:"Professor(a)", email:"docente@"+cfg.domain, picture:""};
-    isT=true;
-    $("profPin").value="";
-    enterApp();
-  } else {
-    showAuthErr("PIN do professor incorreto. (O padrão inicial é 2026)");
-    $("profPin").focus();
-  }
-}
-
-$("btnAlunoLogin").addEventListener("click", doAlunoLogin);
-$("inpEmail").addEventListener("keydown", e=>{if(e.key==="Enter") doAlunoLogin()});
-$("btnProfLogin").addEventListener("click", doProfLogin);
-$("profPin").addEventListener("keydown", e=>{if(e.key==="Enter") doProfLogin()});
-
-$("btnLogout").addEventListener("click", ()=>{
-  ME=null; isT=false;
-  if(window.google && google.accounts) try{google.accounts.id.disableAutoSelect()}catch(e){}
-  $("userBar").hidden=true;
-  $("views").hidden=true;
-  ["play","rank","teach"].forEach(k=>$(k).hidden=true);
-  $("authErr").hidden=true;
-  $("authScreen").hidden=false;
 });
-
-function enterApp(){
-  $("authScreen").hidden=true;
-  $("authErr").hidden=true;
-  $("userBar").hidden=false;
-  $("views").hidden=false;
-
-  $("uName").textContent=isT ? "Painel Docente" : `${ME.name} (${ME.email})`;
-  $("uRole").textContent=isT ? "Professor" : "Aluno";
-  if(ME.picture){$("uPic").src=ME.picture;$("uPic").hidden=false;} else {$("uPic").hidden=true;}
-
-  nav();
-  subRank();
-  if(isT){
-    wireTeach();
-    syncTeach();
-    view("teach"); // Abre direto no painel do professor ao logar com PIN
-  } else {
-    lvl=LV.findIndex((_,i)=>relOk(i));
-    load();
-  }
-}
-
-// --- Lógica do Jogo ---
-function load(){
-  won=false;moves=0;hints=0;t0=Date.now();$("win").classList.remove("show");
-  if(mode!=="free"&&lvl<0){chrome();$("board").innerHTML="";gridEl=null;$("stat").textContent="Aguardando o professor liberar um desafio.";return}
-  if(mode!=="free"){tc=LV[lvl].c;w=dec(tc[0]).length;h=tc.length;T=tc.map(c=>dec(c,w));grid=T.map(r=>r.map(()=>0))}
-  else if(!grid.length||grid.length!==h){grid=Array.from({length:h=+$("fh").value},()=>Array(w=+$("fw").value).fill(0))}
-  chrome();render();
-}
-
-function chrome(){
-  $("modes").innerHTML="";
-  for(const k in MODES){
-    const b=document.createElement("button");
-    b.type="button";
-    b.textContent=MODES[k];
-    b.className=k===mode?"on":"";
-    b.disabled=k==="free"&&!freeOk();
-    b.onclick=()=>{mode=k;if(k==="free"){w=+$("fw").value;h=+$("fh").value;grid=[]}load()};
-    $("modes").appendChild(b);
-  }
-  $("levels").innerHTML="";
-  if(mode!=="free")LV.forEach((l,i)=>{
-    const b=document.createElement("button");
-    b.type="button";
-    b.textContent=l.n+(relOk(i)?"":" 🔒");
-    b.disabled=!relOk(i);
-    b.className=(i===lvl?"on ":"")+(done[mode+i]?"done":"");
-    b.onclick=()=>{lvl=i;load()};
-    $("levels").appendChild(b);
-  });
-  $("free").classList.toggle("show",mode==="free");
-  $("tools").innerHTML="";
-  if(mode!=="free"){
-    const hb=document.createElement("button");hb.type="button";hb.textContent="Dica";hb.onclick=hint;$("tools").appendChild(hb);
-    const rb=document.createElement("button");rb.type="button";rb.textContent="Recomeçar";rb.onclick=load;$("tools").appendChild(rb);
-  }
-}
-
-function render(){
-  const cw=130,cs=Math.max(16,Math.min(38,Math.floor((Math.min(innerWidth,820)-32-cw-18)/w)));
-  const B=$("board");B.innerHTML="";B.style.setProperty("--cs",cs+"px");
-  const data=mode==="cod"?T:grid;
-  gridEl=document.createElement("div");gridEl.className="grid"+(mode==="cod"?"":" edit");
-  gridEl.style.gridTemplateColumns=`repeat(${w},${cs}px)`;gridEl.style.gridAutoRows=cs+"px";
-  data.forEach((r,y)=>r.forEach((v,x)=>{const c=document.createElement("i");c.dataset.x=x;c.dataset.y=y;if(v)c.className="on";gridEl.appendChild(c)}));
-  const col=document.createElement("div");col.className="codes";rows=[];
-  for(let y=0;y<h;y++){
-    const d=document.createElement("div");d.className="cd";
-    if(mode==="dec")d.textContent=tc[y];
-    else if(mode==="cod"){
-      const i=document.createElement("input");
-      i.setAttribute("aria-label","Código da linha "+(y+1));
-      i.inputMode="numeric";i.autocomplete="off";
-      i.oninput=()=>{d.classList.toggle("ok",i.value.replace(/[^\d,]/g,"")===tc[y]);update()};
-      d.appendChild(i);
-    }
-    col.appendChild(d);rows.push(d);
-  }
-  B.append(gridEl,col);update();
-}
-
-function update(){
-  if(mode==="free"){
-    rows.forEach((d,y)=>d.textContent=enc(grid[y]));
-    if(document.activeElement!==$("ta"))$("ta").value=grid.map(enc).join("\n");
-    $("stat").textContent=w+" × "+h+" pixels";return;
-  }
-  if(mode==="dec")rows.forEach((d,y)=>d.classList.toggle("ok",enc(grid[y])===tc[y]));
-  const n=rows.filter(d=>d.classList.contains("ok")).length;
-  $("stat").textContent="Linhas certas: "+n+" de "+h;
-  if(n===h&&!won)win();
-}
-
-function win(){
-  won=true;done[mode+lvl]=1;saveDone();chrome();
-  const sec=Math.round((Date.now()-t0)/1000);
-  const pts=Math.max(10,100-hints*20-Math.floor(sec/6))*(lvl+1);
-  if(!isT) submitScore(mode+lvl, pts);
-  $("winTxt").textContent=mode==="dec"?"Você pintou a imagem em "+moves+" cliques"+(hints?" e "+hints+" dica(s).":"."):"Todas as linhas codificadas"+(hints?" com "+hints+" dica(s).":" sem dicas.");
-  $("winTxt").textContent+=" +"+pts+" pontos"+(isT?" (professor: fora do ranking).":".");
-  const nx=$("next"),hasN=LV.some((_,i)=>i>lvl&&relOk(i));
-  nx.disabled=!hasN&&!freeOk();
-  nx.textContent=hasN?"Próximo nível":"Criar a minha";
-  $("win").classList.add("show");scan();
-}
-
-$("next").onclick=()=>{const n=LV.findIndex((_,i)=>i>lvl&&relOk(i));if(n>=0){lvl=n}else if(freeOk()){mode="free";w=+$("fw").value;h=+$("fh").value;grid=[]}else return;load()};
-$("again").onclick=scan;
-
-function scan(){
-  const cells=[...gridEl.children];
-  for(let y=0;y<h;y++)setTimeout(()=>{cells.slice(y*w,y*w+w).forEach(c=>c.classList.add("sc"));setTimeout(()=>cells.slice(y*w,y*w+w).forEach(c=>c.classList.remove("sc")),170)},y*110);
-}
-
-function hint(){
-  if(won)return;
-  const y=rows.findIndex(d=>!d.classList.contains("ok"));if(y<0)return;hints++;
-  if(mode==="cod"){const d=rows[y];d.querySelector("input").value=tc[y];d.classList.add("ok");update();return}
-  rows[y].classList.add("hint");
-  const cells=[...gridEl.children].slice(y*w,y*w+w);cells.forEach((c,x)=>{if(T[y][x])c.classList.add("gh")});
-  setTimeout(()=>{rows[y].classList.remove("hint");cells.forEach(c=>c.classList.remove("gh"))},2400);
-}
-
-function setC(c){
-  const x=+c.dataset.x,y=+c.dataset.y;
-  ifgrid[y][x]!==paint[x]=paint;c.classList.toggle("on",!!paint);moves++;update()}
-}
-$("board").addEventListener("pointerdown",e=>{
-  const c=e.target.closest("i");if(!c||mode==="cod"||won)return;
-  e.preventDefault();paint=grid[c.dataset.y][c.dataset.x]?0:1;setC(c);
-});
-addEventListener("pointermove",e=>{
-  if(paint===null)return;
-  const c=document.elementFromPoint(e.clientX,e.clientY);
-  if(c&&c.tagName==="I"&&c.parentNode===gridEl)setC(c);
-});
-addEventListener("pointerup",()=>paint=null);
-addEventListener("pointercancel",()=>paint=null);
-addEventListener("resize",()=>{if(gridEl)render()});
-
-function resize(){
-  const nw=Math.min(24,Math.max(3,+$("fw").value||8)),nh=Math.min(24,Math.max(3,+$("fh").value||8));
-  grid=Array.from({length:nh},(_,y)=>Array.from({length:nw},(_,x)=>(grid[y]&&grid[y][x])||0));
-  w=nw;h=nh;render();
-}
-$("fw").onchange=$("fh").onchange=resize;
-$("clear").onclick=()=>{grid=grid.map(r=>r.map(()=>0));render()};
-$("draw").onclick=()=>{
-  const ls=$("ta").value.split("\n").map(s=>s.replace(/[^\d,]/g,"")).filter(Boolean).slice(0,24);
-  if(!ls.length){$("stat").textContent="Digite ao menos uma linha de códigos.";return}
-  const W=Math.min(24,Math.max(...ls.map(l=>dec(l).length)));
-  grid=ls.map(l=>dec(l,W).slice(0,W));w=W;h=ls.length;$("fw").value=w;$("fh").value=h;render();
-};
-$("copy").onclick=async()=>{
-  const t=grid.map(enc).join("\n");
-  try{await navigator.clipboard.writeText(t);$("stat").textContent="Códigos copiados."}catch(e){$("ta").value=t;$("ta").select();$("stat").textContent="Selecione e copie os códigos abaixo."}
-};
-
-// --- Ranking e Painel do Professor ---
-const relOk=i=>isT||(cfg.open&&!!cfg.rel[i]);
-const freeOk=()=>isT||(cfg.open&&!!cfg.free);
-
-function view(v){
-  ["play","rank","teach"].forEach(k=>$(k).hidden=k!==v);
-  document.querySelectorAll("#views button").forEach(b=>b.classList.toggle("on",b.dataset.v===v));
-  if(v==="play" && !gridEl){
-    lvl=LV.findIndex((_,i)=>relOk(i));
-    load();
-  }
-}
-
-function nav(){
-  const V=$("views");V.innerHTML="";
-  const add=(v,t)=>{const b=document.createElement("button");b.type="button";b.textContent=t;b.dataset.v=v;b.onclick=()=>view(v);V.appendChild(b)};
-  add("play","Jogar");
-  add("rank","Ranking");
-  if(isT)add("teach","Professor");
-  view("play");
-}
-
-async function submitScore(lvlKey, pts){
-  if(!ME || isT) return;
-  if(useFirebase && db){
-    try{
-      const ref=db.collection("minifax_rank").doc(ME.id);
-      const snap=await ref.get();
-      const levels={...((snap.exists && snap.data().levels)||{})};
-      if((levels[lvlKey]||0)>=pts) return;
-      levels[lvlKey]=pts;
-      const total=Object.values(levels).reduce((a,b)=>a+b,0);
-      await ref.set({name:ME.name, email:ME.email, levels, total, at:Date.now()});
-    }catch(e){$("stat").textContent="Erro ao salvar pontuação online.";}
-  } else {
-    let all={};
-    try{all=JSON.parse(store.get("minifax_rank")||"{}")}catch(e){}
-    const cur=all[ME.id]||{name:ME.name, email:ME.email, levels:{}, total:0};
-    if((cur.levels[lvlKey]||0)>=pts) return;
-    cur.levels[lvlKey]=pts;
-    cur.total=Object.values(cur.levels).reduce((a,b)=>a+b,0);
-    all[ME.id]=cur;
-    store.set("minifax_rank",JSON.stringify(all));
-    renderLocalRank();
-  }
-}
-
-function renderRankTable(list){
-  const tb=$("rk");tb.innerHTML="";
-  if(!list.length){tb.innerHTML='<tr><td colspan="4">Ninguém pontuou ainda.</td></tr>';return;}
-  list.slice(0,20).forEach((x,i)=>{
-    const tr=document.createElement("tr");
-    if(ME && x.id===ME.id) tr.className="me";
-    [i+1, x.name||"Aluno", Object.keys(x.levels||{}).length, x.total].forEach(v=>{
-      const td=document.createElement("td");td.textContent=v;tr.appendChild(td);
-    });
-    tb.appendChild(tr);
-  });
-}
-
-function renderLocalRank(){
-  let all={};
-  try{all=JSON.parse(store.get("minifax_rank")||"{}")}catch(e){}
-  const list=Object.entries(all).map(([id,v])=>({id,...v})).sort((a,b)=>b.total-a.total);
-  renderRankTable(list);
-}
-
-function subRank(){
-  if(useFirebase && db){
-    db.collection("minifax_rank").orderBy("total","desc").limit(20).onSnapshot(s=>{
-      const list=s.docs.map(d=>({id:d.id,...d.data()}));
-      renderRankTable(list);
-    });
-  } else {
-    renderLocalRank();
-  }
-}
-
-async function saveCfg(){
-  if(useFirebase && db){
-    try{await db.doc("minifax/config").set(cfg);$("tMsg").textContent="Configurações salvas e sincronizadas!";}
-    catch(e){$("tMsg").textContent="Erro ao salvar online.";}
-  } else {
-    store.set("minifax_cfg",JSON.stringify(cfg));
-    $("tMsg").textContent="Configurações salvas!";
-    applyCfg();
-  }
-}
-
-function syncTeach(){
-  $("tOpen").checked=!!cfg.open;
-  $("tFree").checked=!!cfg.free;
-  if(document.activeElement!==$("tDom"))$("tDom").value=cfg.domain;
-  const B=$("tLv");B.innerHTML="";
-  LV.forEach((l,i)=>{
-    const L=document.createElement("label");L.className="sw";
-    const c=document.createElement("input");c.type="checkbox";c.checked=!!cfg.rel[i];
-    c.onchange=()=>{cfg.rel={...cfg.rel,[i]:c.checked};saveCfg()};
-    L.append(c,l.n);B.appendChild(L);
-  });
-}
-
-function wireTeach(){
-  $("tOpen").onchange=e=>{cfg.open=e.target.checked;saveCfg()};
-  $("tFree").onchange=e=>{cfg.free=e.target.checked;saveCfg()};
-  $("tSave").onclick=()=>{
-    cfg.domain=($("tDom").value.trim().replace(/^@/,"")||"escola.pr.gov.br");
-    $("lblDom").textContent="@"+cfg.domain;
-    $("inpEmail").placeholder="seunome@"+cfg.domain;
-    saveCfg();
-  };
-  $("tSavePin").onclick=()=>{
-    const np=$("tNewPin").value.trim();
-    if(np.length<4){$("tMsg").textContent="O PIN deve ter pelo menos 4 dígitos.";return;}
-    cfg.pin=np;$("tNewPin").value="";saveCfg();
-  };
-  $("tRel").onclick=()=>{cfg.rel=Object.fromEntries(LV.map((_,i)=>[i,true]));syncTeach();saveCfg()};
-  $("tLock").onclick=()=>{cfg.rel={};syncTeach();saveCfg()};
-  $("tReset").onclick=async e=>{
-    const b=e.target;
-    if(b.dataset.arm!=="1"){
-      b.dataset.arm="1";b.textContent="Confirmar: apagar o ranking";
-      setTimeout(()=>{b.dataset.arm="";b.textContent="Zerar ranking"},4000);return;
-    }
-    b.dataset.arm="";b.textContent="Zerar ranking";
-    if(useFirebase && db){
-      try{
-        const s=await db.collection("minifax_rank").get();
-        await Promise.all(s.docs.map(d=>d.ref.delete()));
-        $("tMsg").textContent="Ranking online zerado.";
-      }catch(x){$("tMsg").textContent="Erro ao zerar ranking.";}
-    } else {
-      store.del("minifax_rank");
-      renderLocalRank();
-      $("tMsg").textContent="Ranking zerado.";
-    }
-  };
-}
-
-function applyCfg(){
-  const bad=mode==="free"?!freeOk():(lvl<0||!relOk(lvl));
-  if(bad){
-    if(mode==="free")mode="dec";
-    lvl=LV.findIndex((_,i)=>relOk(i));
-    load();
-  } else chrome();
-  if(isT)syncTeach();
-}
-
-// --- Inicialização ---
-initStorage();
-initGoogleOAuth();
 </script>
 </body>
 </html>
